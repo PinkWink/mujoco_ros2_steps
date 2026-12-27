@@ -63,6 +63,20 @@ While it runs:
 
 All nodes that work with a simulation need the same setting, or their times do not match.
 
+## 5. Code: minimal_bridge.py, the loop (episode 10-1)
+
+`lessons/01_mujoco_ros2/minimal_bridge.py`, lines 90 - 142 of 142.
+
+| Lines | What |
+|---|---|
+| 90 - 97 | `publish_camera`: `update_scene`, `render`, an `Image` message (`rgb8`, `step = width * 3`, the array as bytes) |
+| 99 - 106 | `spin`: 1. `mj_step`, 2. `data.time` to `/clock` |
+| 107 - 111 | 3. joint states and TF when `t >= next_joint` (50 Hz), 4. the camera when `t >= next_camera` (5 Hz), 5. `rclpy.spin_once(timeout_sec=0)` delivers a waiting `/cmd` |
+| 112 - 116 | `viewer.sync()`, then 6. `lag = wall0 + t - time.monotonic()`: sleep while ahead of the PC clock, never when behind |
+| 119 - 138 | `main`: the options; `SignalHandlerOptions.NO` turns Ctrl+C into `KeyboardInterrupt`; at the end the viewer and the renderer are closed before the node |
+
+The periods are counted in simulation time. A command comes in between two steps, never inside one.
+
 ## Next
 
-Episode 10-1 reads the second half of `minimal_bridge.py`: the loop.
+Episode 11 leaves the TF to `robot_state_publisher` and looks at the arm in RViz.

@@ -35,7 +35,7 @@ Each episode has a guide in `episodes/`. Guides are added as the videos are made
 | 7. From URDF to MJCF (and 7-1, 7-2: code) | [episodes/07_urdf_to_mjcf](episodes/07_urdf_to_mjcf/README.md) |
 | 8. ROS 2 setup | [episodes/08_ros2_setup](episodes/08_ros2_setup/README.md) |
 | 9. The smallest bridge: one step loop (and 9-1: code) | [episodes/09_minimal_bridge](episodes/09_minimal_bridge/README.md) |
-| 10. Simulation time: /clock and use_sim_time | [episodes/10_sim_time](episodes/10_sim_time/README.md) |
+| 10. Simulation time: /clock and use_sim_time (and 10-1: code) | [episodes/10_sim_time](episodes/10_sim_time/README.md) |
 
 ## Folders
 
