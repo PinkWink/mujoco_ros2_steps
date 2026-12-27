@@ -129,6 +129,10 @@ def main():
     except KeyboardInterrupt:
         pass
     finally:
+        if node.viewer is not None:              # close the window and give its thread a moment:
+            node.viewer.close()                  # exiting while it still draws crashes with a memory error
+            time.sleep(0.5)
+        node.renderer.close()
         node.destroy_node()
         if rclpy.ok():
             rclpy.shutdown()
