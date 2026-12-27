@@ -32,7 +32,7 @@ while data.time < 2.0:
         renderer.render()
         pictures += 1
 wall = time.perf_counter() - start
-print(f"2.0 s of simulation, {pictures} pictures: {wall:.2f} s of real time")
+print(f"2.0 s of simulation, {pictures} pictures: {wall * 1000:.0f} ms of real time")
 
 renderer.update_scene(data, camera="tip_camera")
 rgb = renderer.render()                            # uint8, H x W x 3, colour
