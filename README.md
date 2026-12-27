@@ -1,0 +1,66 @@
+# A Mobile Dual-Arm Robot with MuJoCo and ROS 2, Step by Step
+
+Code and guides of the PinkLAB video course. A mobile robot with two arms (PL-2M) works in a MuJoCo copy of an
+exhibition booth: it drives with Nav2, moves its arms with MoveIt, and carries cups from a drinks stand to the tables.
+The course builds this one step at a time, starting from `pip install mujoco`.
+
+- Simulation only. No real robot is needed and none is driven by this code.
+- Ubuntu 24.04 and ROS 2 Jazzy. Part 1 needs only Python and MuJoCo.
+- MuJoCo 3.6.0. The code was checked with this version; newer releases have not been checked.
+- The packages keep their original names (`mobile_openarm_*`, `vicpinky_description`); the videos call the robot PL-2M.
+
+## Episodes
+
+Each episode has a guide in `episodes/`. Guides are added as the videos are made.
+
+| Part | Episodes | Topic |
+|---|---|---|
+| 0 | 1 | Course introduction |
+| 1 | 2 – 7 | MuJoCo basics: viewer, MJCF, actuators and sensors, Python API, cameras, URDF to MJCF |
+| 2 | 8 – 12 | MuJoCo and ROS 2: a minimal bridge, simulation time, TF and RViz, actions |
+| 3 | 13 – 15 | The PL-2M model: from xacro to MJCF, moving the joints |
+| 4 | 16 – 17 | Building the booth world |
+| 5 | 18 – 22 | Driving: odometry, lidar, SLAM, Nav2 |
+| 6 | 23 – 26 | Arms: MoveIt, pose goals, straight paths, the planning scene |
+| 7 | 27 – 32 | Driving and arms together: pick, place, docking, a depth camera |
+| 8 | 33 – 35 | Missions: Task Manager, a web page, the final mission |
+
+| Episode | Guide |
+|---|---|
+| 2. MuJoCo Install and the Viewer | [episodes/02_install_and_viewer](episodes/02_install_and_viewer/README.md) |
+
+## Folders
+
+| Folder | What is in it |
+|---|---|
+| `episodes/` | One guide for each episode |
+| `lessons/01_mujoco_ros2/` | Small examples of parts 1 and 2: a 2-link arm, sensors, a minimal ROS 2 bridge |
+| `src/` | ROS 2 packages: robot description, MuJoCo bridge, navigation, MoveIt, skills, the booth world |
+| `fms/` | A web page to watch and command the robot |
+| `scripts/` | Install, environment check, and the `robotworld` launcher |
+
+## Install (from part 2 on)
+
+With Ubuntu 24.04 and ROS 2 Jazzy (`ros-jazzy-desktop`) installed:
+
+```bash
+./scripts/install.sh            # apt packages, rosdep, .venv, pip, colcon build
+./scripts/robotworld doctor     # check the environment
+./scripts/robotworld start      # booth + robot + Nav2 + MoveIt + pick and place + Task Manager
+./scripts/robotworld stop
+```
+
+The episodes explain each of these steps. Part 1 needs none of them: see episode 2.
+
+## What is imitated
+
+- The robot, the booth and the people in it are models in a simulator. Cameras and the lidar are ideal sensors
+  without noise.
+- Until episode 30 the position of a cup comes from the simulator. Episodes 31 and 32 find it with a camera.
+- Each guide says what else is imitated in that episode.
+
+## License
+
+- Code: PolyForm Noncommercial License 1.0.0, see [LICENSE](LICENSE).
+- Guides (`README.md` and `episodes/`): CC BY-NC 4.0, see [LICENSE-docs.md](LICENSE-docs.md).
+- A package with its own `LICENSE` or `UPSTREAM.md` in `src/` keeps the license named there.

@@ -1,0 +1,18 @@
+<!-- The 2-link arm of two_link_arm.xml with sensors added. Nothing of the arm is repeated here:
+     <include> pastes the other file in, and this file only adds the <sensor> section.
+     A sensor is a number (or a few) that MuJoCo writes into data.sensordata on every step. -->
+<mujoco model="two_link_arm_sensors">
+  <include file="two_link_arm.xml"/>
+  <sensor>
+    <!-- joint angle [rad] and joint speed [rad/s] -->
+    <jointpos name="joint1_angle" joint="joint1"/>
+    <jointpos name="joint2_angle" joint="joint2"/>
+    <jointvel name="joint1_speed" joint="joint1"/>
+    <jointvel name="joint2_speed" joint="joint2"/>
+    <!-- torque each position actuator applies [N m]: kp * (target - angle) -->
+    <actuatorfrc name="joint1_torque" actuator="joint1_pos"/>
+    <actuatorfrc name="joint2_torque" actuator="joint2_pos"/>
+    <!-- position of the arm tip in the world [m]: three numbers -->
+    <framepos name="tip_position" objtype="body" objname="camera_link"/>
+  </sensor>
+</mujoco>
