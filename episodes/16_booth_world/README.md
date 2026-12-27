@@ -60,3 +60,30 @@ What is a stand-in here:
   the booth. The lidar still sees them.
 - The text on the walls is English. Posters and monitor screens are photos of the real booth and are in
   Korean.
+
+## 4. Reading the code: world.py (episodes 16-1 to 16-5)
+
+`src/robotworld/robotworld/world.py`, 694 lines.
+
+| Episode | Lines | What |
+|---|---|---|
+| 16-1 | 1 – 172 | the rules, `P` (plan cm → MuJoCo m), `geom`, `box`, `cyl`, `panel`, `monitor` |
+| 16-2 | 174 – 284 | `hall`, `floor`, `outer_wall`, `storage`, the prints on the walls |
+| 16-3 | 285 – 438 | `fascia_and_pillar`, `mesh`, `wave_sign` (the curved sign) |
+| 16-4 | 439 – 603 | tables, classroom, consulting seats, drinks stand, info desk, display robots, people |
+| 16-5 | 604 – 694 | `lights`, `cameras`, `run`, `build` |
+
+Things worth remembering:
+
+- `geom(..., solid=...)` makes three kinds of geoms: solid (group 0, collides), decoration (group 2, no
+  contact) and `"actor"` (group 0 but no contact: people are seen by lidar and cameras and push nothing).
+- A wall with a door is three boxes around the opening. Pictures are planes 0.3 cm in front of a wall;
+  two faces in the same place would flicker.
+- The curved sign is a mesh: 8 plan points → a Catmull-Rom curve of 113 points → four strips and two
+  caps. MuJoCo shades a triangle by the order of its points, `oriented` fixes that order.
+- The consulting seats and the drinks stand come from `scenario.yaml`: the drinks stand does not exist in
+  the real booth, it was added for the cup task.
+- MuJoCo draws at most 8 lights. The booth uses the headlight, one directional light, one spot above the
+  booth and five floods on the signs and the back wall; the 12 lamps of the real booth are drawn as shapes
+  that do not light anything.
+- `World.run()` is also what `build_model` calls to merge the booth into the robot model (episode 14-2).

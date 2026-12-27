@@ -41,7 +41,7 @@ Each episode has a guide in `episodes/`. Guides are added as the videos are made
 | 13. A look at PL-2M | [episodes/13_pl2m_overview](episodes/13_pl2m_overview/README.md) |
 | 14. From xacro to MJCF (and 14-1 to 14-4: code) | [episodes/14_xacro_to_mjcf](episodes/14_xacro_to_mjcf/README.md) |
 | 15. Moving the joints: wheels, arms, grippers (and 15-1 to 15-4: code) | [episodes/15_moving_joints](episodes/15_moving_joints/README.md) |
-| 16. From the design data to the booth | [episodes/16_booth_world](episodes/16_booth_world/README.md) |
+| 16. From the design data to the booth (and 16-1 to 16-5: code) | [episodes/16_booth_world](episodes/16_booth_world/README.md) |
 
 ## Folders
 
