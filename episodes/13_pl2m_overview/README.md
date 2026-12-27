@@ -75,7 +75,7 @@ This is `ros2 launch mobile_openarm_description display.launch.py`: `robot_state
 | `openarm_right_joint1` | the right shoulder (mirrored) | -1.40 … 3.49 rad |
 | `openarm_left_finger_joint1` | the left gripper (the other finger follows) | 0 … 0.044 m |
 
-**Center** puts every slider in the middle of its range.
+**Center** puts every joint back to zero, the pose the robot starts in.
 
 Only the picture moves. There is no physics and no collision here: an arm passes straight through the
 body. Do not run `display` together with the simulator, both would publish `/joint_states` and `/tf`.
