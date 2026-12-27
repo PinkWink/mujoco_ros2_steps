@@ -86,7 +86,7 @@ def check_python():
         add(OK if home.rstrip("/") == "/usr/bin" else FAIL, "venv 기반 Python", home + ("" if home.rstrip("/") == "/usr/bin" else "  → conda 등으로 만들어짐, install.sh 재실행"))
     mods = [  # (import 이름, 표시 이름, 버전 조건 설명, 조건 함수)
         ("rclpy", "rclpy (ROS)", None, None),
-        ("mujoco", "mujoco", "3.6.0", lambda v: v == "3.6.0"),
+        ("mujoco", "mujoco", "4.2.0", lambda v: v == "4.2.0"),
         ("numpy", "numpy", "<2", lambda v: int(v.split(".")[0]) < 2),
         ("cv2", "opencv-python", "<4.11", lambda v: tuple(map(int, v.split(".")[:2])) < (4, 11)),
         ("flask", "flask", None, None),

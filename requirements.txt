@@ -1,5 +1,5 @@
 # pip packages for the robotworld venv (system site packages are shared for rclpy / ROS 2).
-mujoco==3.6.0
+mujoco==4.2.0
 numpy>=1.26,<2
 PyYAML>=6,<7
 trimesh>=4,<5

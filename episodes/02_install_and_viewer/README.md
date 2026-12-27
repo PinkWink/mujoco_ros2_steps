@@ -15,13 +15,15 @@ sudo apt update
 sudo apt install -y python3-venv git
 python3 -m venv ~/mujoco_venv
 source ~/mujoco_venv/bin/activate
-pip install mujoco==3.6.0
+pip install mujoco==4.2.0
 python -c "import mujoco; print(mujoco.__version__)"
 ```
 
-- The last command prints `3.6.0`.
-- The version is fixed on purpose. When this episode was recorded (2026-12-27) the newest release was 4.2.0;
-  the code of this course was checked with 3.6.0.
+- The last command prints `4.2.0`.
+- The version is fixed on purpose: 4.2.0 was the newest release when this episode was recorded (2026-12-27),
+  and the code of this course was checked with it.
+- MuJoCo 4 installs two viewers: `mujoco.viewer` and the newer MuJoCo Studio (`mujoco-studio`). This course uses
+  `mujoco.viewer`, the one its ROS 2 bridge also uses. Studio is not covered.
 - Every new terminal needs `source ~/mujoco_venv/bin/activate` again.
 
 ## 3. Robot models: MuJoCo Menagerie
@@ -59,7 +61,7 @@ The simulation runs as soon as the window opens.
   position actuators, so the value of a slider is a target angle. Move `actuator2` and `actuator4`: the arm bends.
 - Right panel, **Joint**: the joint angles now.
 - **Clear all** sets every target to 0.
-- Pull a link: a red arrow shows the force. The arm hardly moves, because the actuators hold their target angles.
+- Pull a link: a red arrow shows the force and the arm gives way. Let go: the actuators bring it back to the target angles.
 - **Quit** is in the File section of the left panel.
 
 ## 5. The viewer with the Unitree Go2

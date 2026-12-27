@@ -6,7 +6,7 @@ The course builds this one step at a time, starting from `pip install mujoco`.
 
 - Simulation only. No real robot is needed and none is driven by this code.
 - Ubuntu 24.04 and ROS 2 Jazzy. Part 1 needs only Python and MuJoCo.
-- MuJoCo 3.6.0. The code was checked with this version; newer releases have not been checked.
+- MuJoCo 4.2.0. The code was checked with this version.
 - The packages keep their original names (`mobile_openarm_*`, `vicpinky_description`); the videos call the robot PL-2M.
 
 ## Episodes
