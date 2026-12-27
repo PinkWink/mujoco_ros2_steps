@@ -37,6 +37,7 @@ Each episode has a guide in `episodes/`. Guides are added as the videos are made
 | 9. The smallest bridge: one step loop (and 9-1: code) | [episodes/09_minimal_bridge](episodes/09_minimal_bridge/README.md) |
 | 10. Simulation time: /clock and use_sim_time (and 10-1: code) | [episodes/10_sim_time](episodes/10_sim_time/README.md) |
 | 11. TF and RViz: leave it to robot_state_publisher (and 11-1, 11-2: code) | [episodes/11_tf_and_rviz](episodes/11_tf_and_rviz/README.md) |
+| 12. Taking commands: from a topic to an action | [episodes/12_topic_to_action](episodes/12_topic_to_action/README.md) |
 
 ## Folders
 
