@@ -28,6 +28,7 @@ Each episode has a guide in `episodes/`. Guides are added as the videos are made
 | Episode | Guide |
 |---|---|
 | 2. MuJoCo Install and the Viewer | [episodes/02_install_and_viewer](episodes/02_install_and_viewer/README.md) |
+| 3. Reading MJCF: body, joint, geom | [episodes/03_reading_mjcf](episodes/03_reading_mjcf/README.md) |
 
 ## Folders
 
