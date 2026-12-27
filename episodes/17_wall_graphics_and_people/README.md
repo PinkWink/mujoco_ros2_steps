@@ -74,3 +74,26 @@ What this person is and is not:
   through each other, so the robot has to avoid it with its lidar (episode 22).
 
 Stop the launch with Ctrl+C in terminal 1.
+
+## 4. Reading the code (episodes 17-1 to 17-4)
+
+| Episode | File | Lines | What |
+|---|---|---|---|
+| 17-1 | `src/robotworld/robotworld/textures.py` | 1 – 113 | `canvas`, `paste_fit`, `text_fit`, `Textures.save`, `logo_on`, `image`, `lines` |
+| 17-2 | `textures.py` | 114 – 290 | one function per picture: outer wall, studio wall, shelves, history, numbers, banner, door |
+| 17-3 | `src/mobile_openarm_mujoco/mobile_openarm_mujoco/actors.py` | 1 – 196 | `load_actors`, the shapes of a person and the props, `add_actors` |
+| 17-4 | `actors.py` | 197 – 353 | `ActorAnimator`: `set_path`, `teleport`, `pause`, `update`, `set_attributes`, `states` |
+
+Things worth remembering:
+
+- Every picture is `canvas` → draw → `save`. Positions are fractions of the picture, or design coordinates
+  converted by two small functions (`u` flips the horizontal axis, `v` the vertical one).
+- The four numbers of the record panel share one font size (`common`), so they line up.
+- The shelf pattern is computed from the box index, not random: the picture is the same on every build.
+- The people of the booth itself (episode 16-4) and the actors of `actors.py` are different code with the
+  same properties: mocap body, geom group 0, no contact.
+- A person always has a vest and a helmet geom. Without them they are 1 mm and transparent, because a
+  geom cannot be added to a compiled model, but its size and colour can be changed (`set_attributes`).
+- `ActorAnimator.update()` writes a new position into `data.mocap_pos` on every bridge tick. It sets a
+  position, it does not apply a force: nothing stops an actor.
+- `/warehouse/actor_states` is ground truth from the simulator. A real robot does not have it.
