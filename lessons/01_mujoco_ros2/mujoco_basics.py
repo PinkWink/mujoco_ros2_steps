@@ -2,15 +2,15 @@
 
   python lessons/01_mujoco_ros2/mujoco_basics.py
 
-urdf_bridge.py is this loop with ROS 2 publishers and a subscriber added.
+minimal_bridge.py is this loop with ROS 2 publishers and a subscriber added.
 """
 from pathlib import Path
 
 import mujoco
 
-MJCF = Path(__file__).with_name("two_link_arm_from_urdf.xml")   # written by urdf_to_mjcf.py
+MJCF = Path(__file__).with_name("two_link_arm.xml")             # the arm of episodes 3 and 4
 if not MJCF.exists():
-    raise SystemExit(f"{MJCF.name} not found: run  python lessons/01_mujoco_ros2/urdf_to_mjcf.py  first")
+    raise SystemExit(f"{MJCF.name} not found: this script has to stay in the folder of the lesson files")
 
 model = mujoco.MjModel.from_xml_path(str(MJCF))    # model: the description, never changes
 data = mujoco.MjData(model)                        # data: the state, changes every step
