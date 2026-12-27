@@ -38,6 +38,7 @@ Each episode has a guide in `episodes/`. Guides are added as the videos are made
 | 10. Simulation time: /clock and use_sim_time (and 10-1: code) | [episodes/10_sim_time](episodes/10_sim_time/README.md) |
 | 11. TF and RViz: leave it to robot_state_publisher (and 11-1, 11-2: code) | [episodes/11_tf_and_rviz](episodes/11_tf_and_rviz/README.md) |
 | 12. Taking commands: from a topic to an action (and 12-1, 12-2: code) | [episodes/12_topic_to_action](episodes/12_topic_to_action/README.md) |
+| 13. A look at PL-2M | [episodes/13_pl2m_overview](episodes/13_pl2m_overview/README.md) |
 
 ## Folders
 
