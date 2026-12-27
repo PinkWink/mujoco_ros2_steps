@@ -39,7 +39,7 @@ Each episode has a guide in `episodes/`. Guides are added as the videos are made
 | 11. TF and RViz: leave it to robot_state_publisher (and 11-1, 11-2: code) | [episodes/11_tf_and_rviz](episodes/11_tf_and_rviz/README.md) |
 | 12. Taking commands: from a topic to an action (and 12-1, 12-2: code) | [episodes/12_topic_to_action](episodes/12_topic_to_action/README.md) |
 | 13. A look at PL-2M | [episodes/13_pl2m_overview](episodes/13_pl2m_overview/README.md) |
-| 14. From xacro to MJCF | [episodes/14_xacro_to_mjcf](episodes/14_xacro_to_mjcf/README.md) |
+| 14. From xacro to MJCF (and 14-1 to 14-4: code) | [episodes/14_xacro_to_mjcf](episodes/14_xacro_to_mjcf/README.md) |
 
 ## Folders
 
