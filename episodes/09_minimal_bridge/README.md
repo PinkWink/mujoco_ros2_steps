@@ -70,6 +70,23 @@ Pictures are expensive (episode 6), so they are sent less often than the joint s
 
 The two `WARN` lines of every `ros2` command are the notice of episode 8.
 
+## 6. Code: minimal_bridge.py, the node and its publishers (episode 9-1)
+
+`lessons/01_mujoco_ros2/minimal_bridge.py`, lines 1 - 88 of 142. The rest (camera, loop, main) is episode 10-1.
+
+| Lines | What |
+|---|---|
+| 1 - 13 | What the bridge does: four topics out, one in |
+| 14 - 36 | Imports (one message type per topic), the MJCF path, `stamp()`: seconds to a ROS `Time` |
+| 39 - 45 | `MinimalBridge(Node)` with `use_sim_time=True`; it owns `MjModel` and `MjData`; the joint and body names |
+| 47 - 59 | Publishers, the `TransformBroadcaster`, the subscription to `/cmd`, the `Renderer`, the periods, the passive viewer |
+| 61 - 64 | `on_cmd`: the right number of values, clipped to `ctrlrange`, written to `data.ctrl` |
+| 66 - 88 | `publish_joints`: `qpos[qposadr]` and `qvel[dofadr]` to `/joint_states`; body poses to `/tf` |
+
+MuJoCo gives the pose of every body in the world frame (`xpos`, `xquat`). A transform of ROS is the pose of the
+child seen from its parent, so the bridge computes `q_rel = conj(q_parent) * q_child` and rotates the position
+difference into the parent frame (`mju_negQuat`, `mju_mulQuat`, `mju_rotVecQuat`).
+
 ## Next
 
-Episode 9-1 reads the first half of `minimal_bridge.py`: the node and its publishers.
+Episode 10 is about `/clock` and simulation time.
