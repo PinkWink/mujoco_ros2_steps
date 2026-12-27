@@ -91,6 +91,33 @@ Because of the sag of episode 4, joint 1 stops at 0.64 rad instead of 0.6. With 
 `lessons/01_mujoco_ros2/action_bridge.py` (153 lines) is `urdf_bridge.py` plus the action. Checking a goal and
 interpolating between the points are done by `mobile_openarm_mujoco/trajectory.py`, the code of the PL-2M bridge.
 
+## 5. Code: actions.py, taking a goal (episode 12-1)
+
+`src/mobile_openarm_mujoco/mobile_openarm_mujoco/actions.py`, lines 1 - 131 of 237: the action servers of the
+PL-2M bridge. The robot has two arms with a gripper each, so there are four servers.
+
+| Lines | What |
+|---|---|
+| 1 - 10 | Two actions: `FollowJointTrajectory` for an arm, `GripperCommand` for a gripper; checks and interpolation come from `trajectory.py` |
+| 13 - 39 | `Controllers`: controller names, 7 joints per arm and one finger joint per gripper, four `ActionServer`s |
+| 41 - 78 | `goal`: reject while the controller is busy or the base moves (speed above 0.04); `validate_trajectory`; tolerance names and values (`-1` = do not check); unsupported requests are rejected |
+| 79 - 95 | The gripper goal (0 - 0.044 m); a `ValueError` becomes a warning and `REJECT`; otherwise reserve the controller, stop the base, `ACCEPT` |
+| 97 - 130 | `execute`: build the state (handle, joint names in the order of the goal, a `Future`), a `Trajectory` for an arm or the force limit and target for a gripper, then wait for the `Future` |
+
+## 6. Code: actions.py, following a trajectory (episode 12-2)
+
+Lines 132 - 237. The loop of the bridge calls `update()` at every step.
+
+| Lines | What |
+|---|---|
+| 132 - 141 | `finish`: hold the joints unless the goal succeeded, set the status, fill the `Future` (this wakes `execute`), free the controller |
+| 143 - 159 | `tolerance_failed`: the tolerance of the goal if given, else the default (goal 0.035 rad from `config/mujoco.yaml`, path 0.35 rad); at the goal the velocity is checked too |
+| 161 - 172 | `update`: every running goal; a cancel request ends it as `canceled` |
+| 173 - 207 | An arm: `traj.sample(t)` as the actuator targets, feedback every 0.05 s, then abort on the path tolerance, succeed inside the goal tolerance, or abort 3 s after the end |
+| 208 - 237 | A gripper: `reached` within 2 mm, `stalled` after 1 s without motion; either one is a success (a stall means something is held), abort after 6 s |
+
+The defaults of the PL-2M (goal 0.035 rad, 3 s) differ from those of `action_bridge.py` (0.05 rad, 2 s).
+
 ## Next
 
-Episode 12-1 reads `actions.py`, the action code of the PL-2M bridge.
+This is the end of part 2. Episode 13 looks at the PL-2M.
