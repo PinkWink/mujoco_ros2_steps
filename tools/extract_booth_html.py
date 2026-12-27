@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 """Refresh booth/ from the booth design HTML (the single-file 3D page built by build_fp.py).
 
-    python3 tools/extract_booth_html.py "<핑크랩_로보월드2026_부스_3D_최종.html>"
+    python3 tools/extract_booth_html.py "<booth_3d_final.html>"
 
 Writes booth/booth_data.json (window.BOOTH, evaluated with node), booth/images/* (embedded graphics, logos,
 monitor screens, QR codes) and booth/floorplan.png. Needs node (only to read the JS object literal).

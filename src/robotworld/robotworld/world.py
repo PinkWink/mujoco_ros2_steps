@@ -1,4 +1,4 @@
-"""PinkLAB booth at RoboWorld 2026 (로보월드 2026, KINTEX) -> MuJoCo world (MJCF).
+"""PinkLAB booth at RoboWorld 2026 (KINTEX) -> MuJoCo world (MJCF).
 
 Source data: booth/booth_data.json, taken unchanged from the booth design HTML (window.BOOTH, final floor plan
 2026-10-14). Units there: cm in plan, m for heights. Plan axes: x -> main aisle (0..900), z -> main entrance

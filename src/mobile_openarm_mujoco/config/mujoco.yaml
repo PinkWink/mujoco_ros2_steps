@@ -6,7 +6,7 @@ physics:
   - -9.81
   integrator: implicitfast
   iterations: 80
-  noslip_iterations: 5   # 파지한 물체가 손가락 사이에서 서서히 미끄러지는(creep) 현상 억제
+  noslip_iterations: 5   # keeps a grasped object from slowly creeping between the fingers
 rates:
   bridge_hz: 100
   state_hz: 50

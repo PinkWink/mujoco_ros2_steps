@@ -19,8 +19,8 @@ drink_stand:                        # 60 x 40 cm, H 750, between the pillar and 
   front: '+z'
 
 # Wall content updates (the design HTML is not changed; these win over booth_data.json)
-stats_items:                       # '숫자로 보는 실적' (storage wall, classroom 1 side): [number, label]
-  - ['200+', '교육 · 대회']
-  - ['2,000+', '수료생']
-  - ['100+', '함께한 기관']
-  - ['2022~', '5년차']
+stats_items:                       # 'Our record in numbers' (storage wall, classroom 1 side): [number, label]
+  - ['200+', 'Courses · Competitions']
+  - ['2,000+', 'Graduates']
+  - ['100+', 'Partner organizations']
+  - ['2022~', '5th year']

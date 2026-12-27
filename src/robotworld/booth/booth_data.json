@@ -22,7 +22,7 @@
    20,
    600
   ],
-  "slogan": "Physical AI 교육, 로봇부터 교안·강의까지 핑크랩 스튜디오로 한 번에"
+  "slogan": "Physical AI education: robots, courseware and lectures, all in PinkLAB Studio"
  },
  "storage": {
   "rect": [
@@ -76,7 +76,7 @@
     "lines": [
      "ROSCon",
      "Korea 2027",
-     "대구 DGIST 개최"
+     "Held at DGIST, Daegu"
     ]
    },
    {
@@ -85,9 +85,10 @@
     "w": 0.42,
     "h": 0.594,
     "lines": [
-     "국제 자율주행",
-     "경진대회",
-     "시애틀 개최"
+     "International",
+     "Autonomous Driving",
+     "Competition",
+     "Held in Seattle"
     ]
    }
   ]
@@ -129,33 +130,33 @@
    "items": [
     [
      "2022",
-     "00월",
-     "연혁 내용\n입력 예정"
+     "Month 00",
+     "History item\nto be added"
     ],
     [
      "2023",
-     "00월",
-     "연혁 내용\n입력 예정"
+     "Month 00",
+     "History item\nto be added"
     ],
     [
      "2024",
-     "00월",
-     "연혁 내용\n입력 예정"
+     "Month 00",
+     "History item\nto be added"
     ],
     [
      "2025",
-     "00월",
-     "연혁 내용\n입력 예정"
+     "Month 00",
+     "History item\nto be added"
     ],
     [
      "2026",
-     "00월",
-     "연혁 내용\n입력 예정"
+     "Month 00",
+     "History item\nto be added"
     ],
     [
      "2027",
-     "00월",
-     "연혁 내용\n입력 예정"
+     "Month 00",
+     "History item\nto be added"
     ]
    ]
   },
@@ -168,11 +169,11 @@
    "items": [
     [
      "home",
-     "핑크랩 홈페이지"
+     "PinkLAB website"
     ],
     [
      "yt",
-     "핑크랩 유튜브"
+     "PinkLAB YouTube"
     ]
    ]
   },
@@ -182,10 +183,10 @@
    "bottom": 1.6,
    "img": "pl",
    "title": [
-    "주행형 양팔로봇",
+    "Mobile dual-arm robot",
     "PL-2M"
    ],
-   "note": "로봇이 보는 시선입니다."
+   "note": "This is what the robot sees."
   }
  },
  "waveSign": {
@@ -272,7 +273,7 @@
     ],
     "ang": 0,
     "w": 260,
-    "text": "선생님과 학생이 되어 체험해보세요"
+    "text": "Try it as a teacher and as a student"
    },
    {
     "c": [
@@ -281,13 +282,13 @@
     ],
     "ang": -90,
     "w": 260,
-    "text": "선생님과 학생이 되어 체험해보세요"
+    "text": "Try it as a teacher and as a student"
    }
   ]
  },
  "zones": [
   {
-   "name": "1. 교실1",
+   "name": "1. Classroom 1",
    "color": "#F8D5E4",
    "pts": [
     [
@@ -313,7 +314,7 @@
    ]
   },
   {
-   "name": "1. 교실2",
+   "name": "1. Classroom 2",
    "color": "#F8D5E4",
    "pts": [
     [
@@ -349,7 +350,7 @@
    ]
   },
   {
-   "name": "2. 약국",
+   "name": "2. Pharmacy",
    "color": "#CFE2F6",
    "pts": [
     [
@@ -375,7 +376,7 @@
    ]
   },
   {
-   "name": "3. 상담존",
+   "name": "3. Consulting zone",
    "color": "#CFEFD6",
    "pts": [
     [
@@ -401,7 +402,7 @@
    ]
   },
   {
-   "name": "4. 모방학습존",
+   "name": "4. Imitation learning zone",
    "color": "#FFF0B0",
    "pts": [
     [
@@ -427,7 +428,7 @@
    ]
   },
   {
-   "name": "5. 인포",
+   "name": "5. Info desk",
    "color": null,
    "pts": [
     [
@@ -456,8 +457,8 @@
  "graphics": [
   {
    "img": "g1",
-   "name": "태전약품 오픈이노베이션 실증 (200 × 100 → 126 × 63 축소)",
-   "where": "낮은 벽 바깥면(위 통로 쪽)",
+   "name": "Taejeon Pharm open innovation pilot (200 × 100 → scaled to 126 × 63)",
+   "where": "outer face of the low wall (upper aisle side)",
    "face": "-z",
    "at": 0,
    "u": [
@@ -471,8 +472,8 @@
   },
   {
    "img": "g3",
-   "name": "리드 디바이스 (109 × 70)",
-   "where": "교실2 테이블 앞면",
+   "name": "Lead device (109 × 70)",
+   "where": "front of the classroom 2 table",
    "face": "+x",
    "at": 280,
    "u": [
@@ -486,8 +487,8 @@
   },
   {
    "img": "g4",
-   "name": "Sim2Real (74 × 70 → 56 × 53 비율 유지 축소)",
-   "where": "테이블A 앞면(메인 통로 쪽)",
+   "name": "Sim2Real (74 × 70 → scaled to 56 × 53, same ratio)",
+   "where": "front of table A (main aisle side)",
    "face": "+x",
    "at": 900,
    "u": [
@@ -501,8 +502,8 @@
   },
   {
    "img": "g5",
-   "name": "메가시티 과제 (72 × 150)",
-   "where": "기둥 안쪽 면",
+   "name": "Megacity project (72 × 150)",
+   "where": "inner face of the pillar",
    "face": "-x",
    "at": 730,
    "u": [
@@ -517,21 +518,21 @@
   {
    "img": "g6",
    "cases": {
-    "title": "주요 교육 사례",
+    "title": "Education highlights",
     "labels": [
-     "실물 로봇 실습",
-     "자율주행 트랙 실습",
-     "2024 자율주행 SW 교육 · 경진대회",
-     "부트캠프 강의",
-     "대규모 교육 · 워크샵",
-     "단기 집중 교육",
-     "WCRC 대학일반부",
-     "로봇팔 실습",
-     "2024 WCRC 3차 본선"
+     "Hands-on with real robots",
+     "Autonomous driving on a track",
+     "2024 Autonomous Driving SW Course · Competition",
+     "Bootcamp lectures",
+     "Large courses · Workshops",
+     "Short intensive courses",
+     "WCRC University · General division",
+     "Robot arm practice",
+     "2024 WCRC 3rd finals"
     ]
    },
-   "name": "주요 교육 사례 (옛 교육 히스토리, 사진만 · 123 × 138 → 100 × 112 축소)",
-   "where": "창고 아랫벽 (교실1 쪽, 키워드 포스터 옆)",
+   "name": "Education highlights (former education history, photos only · 123 × 138 → scaled to 100 × 112)",
+   "where": "lower storage wall (classroom 1 side, next to the keyword poster)",
    "face": "+z",
    "at": 300,
    "u": [
@@ -553,41 +554,41 @@
   "titleY": 3.7,
   "titleH": 0.36,
   "titleT": 4,
-  "benefitTitle": "하나로 끝내는 Physical AI 교육 플랫폼",
+  "benefitTitle": "One platform for Physical AI education",
   "benefits": [
    [
-    "원격 관리",
+    "Remote management",
     [
-     "어디서나",
-     "실시간 진도 확인"
+     "From anywhere,",
+     "progress in real time"
     ]
    ],
    [
-    "개별 체크",
+    "Individual check",
     [
-     "학생별 진도",
-     "한눈에 파악"
+     "Each student's progress",
+     "at a glance"
     ]
    ],
    [
-    "가상 실습",
+    "Virtual practice",
     [
-     "시뮬레이션으로",
-     "1인 1실습"
+     "In simulation,",
+     "one setup per student"
     ]
    ],
    [
-    "전 연령",
+    "All ages",
     [
-     "초등생부터",
-     "직장인까지 학습"
+     "From elementary school",
+     "to working professionals"
     ]
    ],
    [
-    "전 과정",
+    "The whole path",
     [
-     "로봇 구동부터",
-     "피지컬 AI까지 학습"
+     "From driving a robot",
+     "to Physical AI"
     ]
    ]
   ],
@@ -607,7 +608,7 @@
    "bottom": 1.7
   },
   "caption": null,
-  "note": "선생님이 보는 화면입니다. ▲",
+  "note": "This is the teacher's screen. ▲",
   "wainscot": 1.2
  },
  "storageSide": {
@@ -621,23 +622,23 @@
     2.817,
     3.517
    ],
-   "title": "숫자로 보는 실적",
+   "title": "Our record in numbers",
    "items": [
     [
      "57",
-     "교육 · 대회"
+     "Courses · Competitions"
     ],
     [
      "21",
-     "부트캠프"
+     "Bootcamps"
     ],
     [
      "480+",
-     "부트캠프 훈련생"
+     "Bootcamp trainees"
     ],
     [
      "2022~",
-     "4년+ 운영"
+     "4+ years running"
     ]
    ]
   },
@@ -648,19 +649,19 @@
     2.634
    ],
    "w": 0.834,
-   "title": "맞춤 커리큘럼",
-   "sub": "핑크랩이 교육하는 분야",
+   "title": "Tailored curriculum",
+   "sub": "What PinkLAB teaches",
    "tracks": [
     [
-     "피지컬 AI",
-     "ROS2 → 모방학습 → ACT · VLA → Teleop"
+     "Physical AI",
+     "ROS2 → Imitation learning → ACT · VLA → Teleop"
     ],
     [
-     "자율 주행",
+     "Autonomous driving",
      "ROS2 → SLAM → Nav2 → YOLO"
     ],
     [
-     "강화학습",
+     "Reinforcement learning",
      "Isaac Sim → PhysX → PPO → Sim-to-Real"
     ]
    ]
@@ -686,7 +687,7 @@
    2.634
   ],
   "rows": 4,
-  "head": "태전약품 실증사업",
+  "head": "Taejeon Pharm pilot project",
   "headH": 0.25,
   "headText": 0.112,
   "base": true,
@@ -704,7 +705,7 @@
  },
  "tables": [
   {
-   "name": "교실2 테이블",
+   "name": "classroom 2 table",
    "rect": [
     220,
     180,
@@ -717,11 +718,11 @@
    "glove": true,
    "text": {
     "side": "+x",
-    "line": "장갑을 끼고 직접 체험해보세요."
+    "line": "Put on the gloves and try it yourself."
    }
   },
   {
-   "name": "테이블A",
+   "name": "table A",
    "rect": [
     840,
     150,
@@ -746,11 +747,11 @@
    ],
    "text": {
     "side": "+x",
-    "line": "움직이는 추를 직접 세워보세요."
+    "line": "Balance the moving pendulum yourself."
    }
   },
   {
-   "name": "테이블B",
+   "name": "table B",
    "c": [
     846,
     56
@@ -776,7 +777,7 @@
    "text": {
     "side": "back",
     "flip": false,
-    "line": "로봇팔을 손으로 당기고 밀어보세요."
+    "line": "Pull and push the robot arm by hand."
    },
    "dice": true,
    "frontGfx": {
@@ -787,7 +788,7 @@
    }
   },
   {
-   "name": "강사 책상",
+   "name": "instructor desk",
    "c": [
     100,
     512
@@ -827,7 +828,7 @@
  ],
  "multitaps": [
   {
-   "name": "약국 양팔로봇 A 뒤 바닥",
+   "name": "floor behind pharmacy dual-arm robot A",
    "at": [
     255,
     95
@@ -835,7 +836,7 @@
    "ang": 90
   },
   {
-   "name": "인포 속 선반",
+   "name": "shelf inside the info desk",
    "at": [
     820,
     578
@@ -844,7 +845,7 @@
    "ang": 0
   },
   {
-   "name": "창고 바닥 (단프라박스 · 침대 사이)",
+   "name": "storage floor (between the plastic boxes and the bed)",
    "at": [
     178,
     95
@@ -856,7 +857,7 @@
  "standMonitors": [],
  "cables": [
   {
-   "name": "약국 40인치 전원선 → 창고 멀티탭",
+   "name": "pharmacy 40-inch power cable → storage power strip",
    "pts": [
     [
      207,
@@ -881,7 +882,7 @@
    ]
   },
   {
-   "name": "교실2 32인치 전원선 → 창고 멀티탭",
+   "name": "classroom 2 32-inch power cable → storage power strip",
    "pts": [
     [
      207,
@@ -916,7 +917,7 @@
    ]
   },
   {
-   "name": "약국 40인치 → 창고 노트북 HDMI",
+   "name": "pharmacy 40-inch → storage laptop HDMI",
    "pts": [
     [
      207,
@@ -966,7 +967,7 @@
    ]
   },
   {
-   "name": "교실2 벽 모니터 → 노트북 HDMI",
+   "name": "classroom 2 wall monitor → laptop HDMI",
    "pts": [
     [
      221.5,
@@ -1004,11 +1005,11 @@
   ],
   "headH": 0.25,
   "headText": 0.112,
-  "title": "실습 커리큘럼",
+  "title": "Hands-on curriculum",
   "items": [
    {
     "name": "Pinky",
-    "sub": "소형 주행로봇",
+    "sub": "Small mobile robot",
     "crop": [
      49,
      249,
@@ -1019,7 +1020,7 @@
    },
    {
     "name": "PL2",
-    "sub": "양팔로봇",
+    "sub": "Dual-arm robot",
     "crop": [
      421,
      249,
@@ -1030,18 +1031,18 @@
    },
    {
     "name": "ROS2",
-    "sub": "로봇 소프트웨어"
+    "sub": "Robot software"
    },
    {
-    "name": "모방학습·VLA",
-    "sub": "로봇 AI 학습"
+    "name": "Imitation learning·VLA",
+    "sub": "Robot AI learning"
    }
   ],
-  "note": "핑크랩 스튜디오에 입점할 교육 기관을 찾습니다"
+  "note": "We are looking for education partners to join PinkLAB Studio"
  },
  "wallMonitors": [
   {
-   "name": "약국 벽 모니터",
+   "name": "pharmacy wall monitor",
    "face": "+x",
    "at": 220,
    "cz": 95,
@@ -1051,7 +1052,7 @@
    "recess": 6
   },
   {
-   "name": "교실2 벽 모니터",
+   "name": "classroom 2 wall monitor",
    "face": "+x",
    "at": 220,
    "cz": 240,
@@ -1233,8 +1234,8 @@
    "ang": 0,
    "head": "YouTube",
    "lines": [
-    "구독 시",
-    "굿즈 증정 이벤트"
+    "Subscribe and get",
+    "free goods"
    ]
   },
   {
@@ -1243,16 +1244,16 @@
     388
    ],
    "ang": -90,
-   "head": "핑크랩 아카데미",
+   "head": "PinkLAB Academy",
    "lines": [
-    "지금 상담 시,",
-    "구독 할인 이벤트"
+    "Consult now:",
+    "subscription discount"
    ]
   }
  ],
  "blackTables": [
   {
-   "name": "약국 작업 테이블",
+   "name": "pharmacy work table",
    "rect": [
     300,
     55,
@@ -1271,7 +1272,7 @@
     95
    ],
    "ang": -90,
-   "name": "양팔 A · 태전약품 (예전 버전 모양: 앞 = 렌즈·팔 쪽, 검은 테이블을 봄)"
+   "name": "dual-arm A · Taejeon Pharm (older body shape: front = lens and arm side, faces the black table)"
   },
   {
    "kind": "dual",
@@ -1280,7 +1281,7 @@
     98
    ],
    "ang": -130,
-   "name": "양팔 B · 모방학습 (테이블B 쪽을 봄)"
+   "name": "dual-arm B · imitation learning (faces table B)"
   }
  ],
  "studentDesks": {
@@ -1323,7 +1324,7 @@
   "top": "#d79aa3",
   "people": [
    {
-    "name": "창고 책상 앞 앉음",
+    "name": "sitting at the storage desk",
     "at": [
      65,
      222
@@ -1334,7 +1335,7 @@
     "arms": "desk"
    },
    {
-    "name": "창고 침대 누움",
+    "name": "lying on the storage bed",
     "at": [
      164,
      113
@@ -1343,7 +1344,7 @@
     "y": 0.47
    },
    {
-    "name": "인포 안쪽 서 있음 (여자 160cm · 45kg)",
+    "name": "standing inside the info desk (woman 160cm · 45kg)",
     "at": [
      785,
      468
@@ -1360,7 +1361,7 @@
     }
    },
    {
-    "name": "교실 강사 자리",
+    "name": "classroom instructor seat",
     "at": [
      63,
      549
@@ -1370,7 +1371,7 @@
     "arms": "desk"
    },
    {
-    "name": "핑키 프로 자리 앉음",
+    "name": "sitting at the Pinky Pro seat",
     "at": [
      380,
      375
@@ -1381,7 +1382,7 @@
     "arms": "desk"
    },
    {
-    "name": "펜듈럼 뒤 서 있음",
+    "name": "standing behind the pendulum",
     "at": [
      818,
      194
@@ -1390,7 +1391,7 @@
     "pose": "stand"
    },
    {
-    "name": "기둥 옆 안쪽 보고 서 있음",
+    "name": "standing next to the pillar, facing inward",
     "at": [
      742,
      115
@@ -1399,7 +1400,7 @@
     "pose": "stand"
    },
    {
-    "name": "교실2 테이블 왼쪽 서 있음 (여자 160cm · 45kg)",
+    "name": "standing left of the classroom 2 table (woman 160cm · 45kg)",
     "at": [
      262,
      318
@@ -1415,7 +1416,7 @@
     }
    },
    {
-    "name": "약국 담당 (교실2 테이블 오른쪽) 서 있음",
+    "name": "pharmacy staff (right of the classroom 2 table), standing",
     "at": [
      262,
      162
@@ -1424,7 +1425,7 @@
     "pose": "stand"
    },
    {
-    "name": "상담존 앉음 (남자 170cm · 90kg)",
+    "name": "sitting in the consulting zone (man 170cm · 90kg)",
     "at": [
      685,
      221
@@ -1440,7 +1441,7 @@
  "visitors": {
   "people": [
    {
-    "name": "펜듈럼 앞",
+    "name": "in front of the pendulum",
     "at": [
      928,
      194
@@ -1451,7 +1452,7 @@
     "pants": "#c9b79c"
    },
    {
-    "name": "PL-2M 앞 1 (테이블B 앞, 로봇 마주봄)",
+    "name": "in front of PL-2M 1 (in front of table B, facing the robot)",
     "at": [
      880,
      -5
@@ -1463,7 +1464,7 @@
     "build": 1.05
    },
    {
-    "name": "PL-2M 앞 2 (테이블B 앞, 로봇 마주봄)",
+    "name": "in front of PL-2M 2 (in front of table B, facing the robot)",
     "at": [
      912,
      33
@@ -1477,7 +1478,7 @@
     "female": true
    },
    {
-    "name": "약국 앞",
+    "name": "in front of the pharmacy",
     "at": [
      395,
      100
@@ -1489,7 +1490,7 @@
     "h": 175
    },
    {
-    "name": "약국 가벽 바깥쪽",
+    "name": "outside the pharmacy partition wall",
     "at": [
      285,
      -40
@@ -1503,7 +1504,7 @@
     "build": 0.92
    },
    {
-    "name": "메인 통로 인포 앞 1",
+    "name": "main aisle, in front of the info desk 1",
     "at": [
      938,
      490
@@ -1515,7 +1516,7 @@
     "build": 1.1
    },
    {
-    "name": "메인 통로 인포 앞 2",
+    "name": "main aisle, in front of the info desk 2",
     "at": [
      940,
      560
@@ -1529,7 +1530,7 @@
     "build": 0.88
    },
    {
-    "name": "입구 방향 인포 앞",
+    "name": "in front of the info desk, toward the entrance",
     "at": [
      820,
      638
@@ -1541,7 +1542,7 @@
     "h": 172
    },
    {
-    "name": "강사 옆",
+    "name": "next to the instructor",
     "at": [
      96,
      582
@@ -1554,7 +1555,7 @@
     "build": 0.95
    },
    {
-    "name": "핑키 제로 체험 앉음",
+    "name": "sitting at the Pinky Zero experience",
     "at": [
      380,
      515
@@ -1569,7 +1570,7 @@
     "build": 0.85
    },
    {
-    "name": "강사 앞 자리 앉음",
+    "name": "sitting in front of the instructor",
     "at": [
      260,
      515
@@ -1584,7 +1585,7 @@
     "build": 0.9
    },
    {
-    "name": "교실2 테이블 앞 서 있음",
+    "name": "standing in front of the classroom 2 table",
     "at": [
      305,
      240
@@ -1613,7 +1614,7 @@
     204,
     -1360,
     4,
-    "A45 로보메이션"
+    "A45"
    ],
    [
     604,
@@ -1621,7 +1622,7 @@
     1207,
     -1360,
     4,
-    "A05 타보스"
+    "A05"
    ],
    [
     -298,
@@ -1629,7 +1630,7 @@
     305,
     -2327,
     4,
-    "A06 트론"
+    "A06"
    ],
    [
     604,
@@ -1645,7 +1646,7 @@
     909,
     1549,
     4,
-    "A02 위고로보틱스"
+    "A02"
    ],
    [
     -298,
@@ -1653,7 +1654,7 @@
     909,
     2815,
     4,
-    "A01 시스콘로보틱스"
+    "A01"
    ],
    [
     1600,
@@ -1661,7 +1662,7 @@
     2509,
     -1942,
     4,
-    "B05 한국산업기술시험원"
+    "B05"
    ],
    [
     1600,
@@ -1669,7 +1670,7 @@
     2509,
     -967,
     4,
-    "B04 신성델타테크"
+    "B04"
    ],
    [
     1600,
@@ -1677,7 +1678,7 @@
     2509,
     0,
     4,
-    "B03 코그넥스코리아"
+    "B03"
    ],
    [
     1302,
@@ -1685,7 +1686,7 @@
     2509,
     1258,
     4,
-    "B02 한국로봇융합연구원"
+    "B02"
    ],
    [
     1302,
@@ -1693,7 +1694,7 @@
     2509,
     2815,
     4,
-    "B01 에이로봇"
+    "B01"
    ],
    [
     2981,
@@ -1701,7 +1702,7 @@
     4471,
     -1921,
     4,
-    "C05 대성산업x아톰로봇코리아"
+    "C05"
    ],
    [
     2981,
@@ -1709,7 +1710,7 @@
     4177,
     -960,
     4,
-    "C04 파스텍"
+    "C04"
    ],
    [
     2981,
@@ -1717,7 +1718,7 @@
     4177,
     1,
     4,
-    "C03 인아텍앤코포"
+    "C03"
    ],
    [
     2981,
@@ -1725,7 +1726,7 @@
     4471,
     962,
     4,
-    "C02 엠디에스테크"
+    "C02"
    ],
    [
     2981,
@@ -1733,7 +1734,7 @@
     4177,
     2788,
     4,
-    "C01 로보티즈"
+    "C01"
    ],
    [
     4571,
@@ -1741,7 +1742,7 @@
     5768,
     -384,
     4,
-    "D03 에이온링크"
+    "D03"
    ],
    [
     4869,
@@ -1749,7 +1750,7 @@
     5768,
     962,
     4,
-    "D02 더프라임그룹"
+    "D02"
    ],
    [
     4571,
@@ -1757,7 +1758,7 @@
     5768,
     2788,
     4,
-    "D01 나우로보틱스"
+    "D01"
    ]
   ],
   "hallWall": -690,
@@ -1771,7 +1772,7 @@
     1500,
     3500
    ],
-   "name": "3홀 입구"
+   "name": "Hall 3 entrance"
   }
  },
  "walkers": [
@@ -1908,7 +1909,7 @@
  ],
  "labels": [
   {
-   "text": "핑키 스튜디오",
+   "text": "Pinky Studio",
    "at": [
     120,
     445,
@@ -1916,7 +1917,7 @@
    ]
   },
   {
-   "text": "핑키 체험존",
+   "text": "Pinky experience zone",
    "at": [
     330,
     445,
@@ -1924,7 +1925,7 @@
    ]
   },
   {
-   "text": "핑키 제로",
+   "text": "Pinky Zero",
    "at": [
     330,
     515,
@@ -1932,7 +1933,7 @@
    ]
   },
   {
-   "text": "핑키 프로",
+   "text": "Pinky Pro",
    "at": [
     330,
     375,
@@ -1940,7 +1941,7 @@
    ]
   },
   {
-   "text": "피지컬 AI 스튜디오",
+   "text": "Physical AI Studio",
    "at": [
     300,
     240,
@@ -1948,7 +1949,7 @@
    ]
   },
   {
-   "text": "태전약품 실증사업",
+   "text": "Taejeon Pharm pilot project",
    "at": [
     300,
     95,
@@ -1956,7 +1957,7 @@
    ]
   },
   {
-   "text": "픽앤플레이스",
+   "text": "Pick and place",
    "at": [
     846,
     56,
@@ -1964,7 +1965,7 @@
    ]
   },
   {
-   "text": "펜듈럼",
+   "text": "Pendulum",
    "at": [
     870,
     180,
@@ -1975,7 +1976,7 @@
  "views": [
   {
    "key": "bird1",
-   "name": "조감도",
+   "name": "bird's-eye view",
    "pos": [
     10.6,
     9.2,
@@ -1989,7 +1990,7 @@
   },
   {
    "key": "main1",
-   "name": "메인뷰 (입구·메인 통로)",
+   "name": "main view (entrance · main aisle)",
    "pos": [
     12.2,
     2.4,
@@ -2003,7 +2004,7 @@
   },
   {
    "key": "main2",
-   "name": "메인 통로에서",
+   "name": "from the main aisle",
    "pos": [
     15.5,
     2.1,
@@ -2017,7 +2018,7 @@
   },
   {
    "key": "north",
-   "name": "위 통로에서",
+   "name": "from the upper aisle",
    "pos": [
     4.3,
     2.2,
@@ -2031,7 +2032,7 @@
   },
   {
    "key": "west",
-   "name": "외벽 쪽",
+   "name": "outer wall side",
    "pos": [
     -6,
     2.6,
@@ -2045,7 +2046,7 @@
   },
   {
    "key": "studio",
-   "name": "교실1",
+   "name": "classroom 1",
    "pos": [
     5.6,
     1.75,
@@ -2059,7 +2060,7 @@
   },
   {
    "key": "top",
-   "name": "평면 (위에서)",
+   "name": "plan (from above)",
    "pos": [
     4.5,
     15.5,

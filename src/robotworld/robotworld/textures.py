@@ -144,9 +144,9 @@ class Textures:
             cx, cyy = u(cz), v(cy)
             hexagon = [(cx + r * c, cyy + r * s) for c, s in ((1, 0), (0.5, 0.866), (-0.5, 0.866), (-1, 0), (-0.5, -0.866), (0.5, -0.866))]
             d.polygon(hexagon, fill=hex_rgb(self.c["pink"]))
-            text(img, (cx, cyy - r * 0.28), head, round(r * 0.30), "#ffffff")
+            text_fit(img, (cx - r * 0.8, cyy - r * 0.44, cx + r * 0.8, cyy - r * 0.12), head, "#ffffff", max_size=round(r * 0.30))
             for k, s in enumerate(sub):
-                text(img, (cx, cyy + r * (0.12 + 0.26 * k)), s, round(r * 0.17), "#ffffff")
+                text_fit(img, (cx - r * 0.82, cyy + r * (0.26 * k), cx + r * 0.82, cyy + r * (0.24 + 0.26 * k)), s, "#ffffff", max_size=round(r * 0.17))
         return self.save("studio_wall", img)
 
     def studio_band(self, sw, z0, z1, h_m):
@@ -192,18 +192,18 @@ class Textures:
             x = round(W * (i + 0.5) / n)
             d.ellipse((x - 9, H // 2 - 9, x + 9, H // 2 + 9), fill=hex_rgb(self.c["pink"]))
             up = i % 2 == 0
-            text(img, (x, H * (0.22 if up else 0.70)), year, round(H * 0.16), self.c["pink"])
-            text(img, (x, H * (0.38 if up else 0.86)), body.replace("\n", " "), round(H * 0.08), "#6b6168")
+            text(img, (x, H * (0.14 if up else 0.68)), year, round(H * 0.16), self.c["pink"])
+            text(img, (x, H * (0.33 if up else 0.87)), body, round(H * 0.08), "#6b6168")
         return self.save("history", img)
 
     def stats(self, st):
-        """'숫자로 보는 실적': title + N columns; every number (and every label) uses one common font size."""
+        """'Our record in numbers': title + N columns; every number (and every label) uses one common font size."""
         w_m, h_m = (st["u"][1] - st["u"][0]) / 100, st["y"][1] - st["y"][0]
         k = 3                                                   # 3x the usual resolution: big text read from afar
         img = Image.new("RGB", (round(w_m * PX * k), round(h_m * PX * k)), hex_rgb(self.c["wall"]))
         W, H = img.size
         d = ImageDraw.Draw(img)
-        text_fit(img, (0, 0, W, round(H * 0.3)), st["title"], "#231F20", max_size=400)
+        text_fit(img, (round(W * 0.06), 0, round(W * 0.94), round(H * 0.3)), st["title"], "#231F20", max_size=400)
         n = len(st["items"])
         cw = W / n
 
