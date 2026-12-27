@@ -1,8 +1,8 @@
-# 구조화한 명령 하나
+# One structured command
 string request_id
 string intent            # move_object | go_to | find | report | answer | arm_pose | gripper | stop
-string target            # 물체·사람·자세 이름 (예: parcel_red, person, ready)
-string source            # move_object의 출발 장소
-string destination       # move_object / go_to의 목적 장소
-KeyValue[] params        # 추가 인자 (예: attributes=helmet:false, question=...)
-string utterance         # 원문
+string target            # name of an object, person or pose (e.g. parcel_red, person, ready)
+string source            # where move_object starts
+string destination       # where move_object / go_to ends
+KeyValue[] params        # more arguments (e.g. attributes=helmet:false, question=...)
+string utterance         # the original text

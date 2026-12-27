@@ -1,7 +1,7 @@
-# 충돌 회피 실습용 배우: 지도에 없는 서 있는 관람객 한 명.
-# 기본 실행에는 들어가지 않는다. 쓰려면:  ./scripts/robotworld nav moveit:=false actors:=$PWD/src/mobile_openarm_mujoco/worlds/actors_avoid.yaml
-# 처음에는 부스 밖 통로에 서 있고, docs/camp/avoid_scenario.py 가 /warehouse/set_actor 로 길 위에 옮겨 세운다.
-# 좌표는 MuJoCo world(m), yaw 는 rad.
+# Actor for the obstacle-avoidance exercise: one standing visitor who is not on the map.
+# Not part of the default run. To use it:  ./scripts/robotworld nav moveit:=false actors:=$PWD/src/mobile_openarm_mujoco/worlds/actors_avoid.yaml
+# The visitor starts in the aisle outside the booth; the service /warehouse/set_actor moves it onto the path.
+# Coordinates are in the MuJoCo world (m), yaw in rad.
 colors:
   navy: [0.16, 0.22, 0.42, 1]
   skin: [0.87, 0.70, 0.56, 1]

@@ -1,7 +1,7 @@
-# MoveIt 계획용 관절 한계 (robot_description_planning).
-# 위치 한계는 URDF 값보다 0.01 rad 넓다. 이유: 컨트롤러가 한계에 붙은 목표를 0.0003 rad 정도 넘어서 멈추면
-# MoveIt 2.12 의 CheckStartStateBounds 가 시작 상태를 무조건 거부한다(fix_start_state 는 연속 관절 정규화만 한다).
-# 값은 artifacts/mobile_generated/robot.urdf 의 limit 에서 생성했다 (왼팔은 미러링되어 좌우가 다르다).
+# Joint limits for MoveIt planning (robot_description_planning).
+# The position limits are 0.01 rad wider than the URDF values. Reason: when the controller stops about 0.0003 rad beyond a goal
+# that sits on a limit, CheckStartStateBounds of MoveIt 2.12 always rejects the start state (fix_start_state only normalizes continuous joints).
+# The values were generated from the limits in artifacts/mobile_generated/robot.urdf (the left arm is mirrored, so left and right differ).
 default_velocity_scaling_factor: 0.3
 default_acceleration_scaling_factor: 0.3
 joint_limits:

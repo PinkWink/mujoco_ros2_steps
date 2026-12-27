@@ -10,8 +10,8 @@ response_adapters:
 - default_planning_response_adapters/ValidateSolution
 - default_planning_response_adapters/DisplayMotionPath
 start_state_max_bounds_error: 0.1
-# NOTE: MoveIt 2.12 에서 fix_start_state 는 continuous/planar/floating 관절 정규화만 한다. 일반 관절의 한계 초과는
-# joint_limits.yaml 의 넓힌 위치 한계로 막는다. start_state_max_bounds_error 는 2.12 에서 읽지 않는다.
+# NOTE: in MoveIt 2.12 fix_start_state only normalizes continuous/planar/floating joints. A regular joint beyond its limit is
+# prevented by the widened position limits of joint_limits.yaml. start_state_max_bounds_error is not read in 2.12.
 fix_start_state: true
 planner_configs:
   RRTConnect:

@@ -1,2 +1,2 @@
-std_msgs/Header header   # stamp = 프레임의 시뮬레이션 시각
+std_msgs/Header header   # stamp = simulation time of the frame
 Detection3D[] detections

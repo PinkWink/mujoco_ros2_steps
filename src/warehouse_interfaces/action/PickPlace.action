@@ -1,9 +1,9 @@
-# 운반 스킬: from_station에서 object를 집어 to_station에 놓는다
-string object            # 이름(parcel_1) 또는 색(red|blue|yellow)
-string from_station      # locations.yaml의 station 이름
+# Transport skill: pick object at from_station and place it at to_station
+string object            # a name (parcel_1) or a colour (red|blue|yellow)
+string from_station      # a station name of locations.yaml
 string to_station
-string arm               # left | right | 비우면 자동
-string phase             # '' 또는 all: 전체 | pick: 주행·도킹·집기·운반 자세까지 (물체를 든 채 끝남) | place: 든 물체를 to_station 에 놓기
+string arm               # left | right | empty = automatic
+string phase             # '' or all: everything | pick: drive, dock, grasp, carry pose (ends holding the object) | place: put the held object on to_station
 ---
 bool success
 string message

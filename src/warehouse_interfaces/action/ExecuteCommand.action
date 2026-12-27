@@ -2,7 +2,7 @@ RobotCommand command
 ---
 bool success
 string message
-string spoken            # TTS로 읽어 줄 결과 문장
+string spoken            # the result sentence to be read out by TTS
 ---
 string phase
 string detail

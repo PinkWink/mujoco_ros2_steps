@@ -1,15 +1,15 @@
-# 계획(단계 목록) 실행. 계획은 이 목록만 담고, 실행은 Task Manager 가 Nav2 / PickPlace / MoveIt 으로 한다.
-string summary           # 계획 요약 한 문장
+# Run a plan (a list of steps). The plan holds only this list; the Task Manager runs it with Nav2 / PickPlace / MoveIt.
+string summary           # one sentence that sums up the plan
 PlanStep[] steps
-string utterance         # 원문
+string utterance         # the original text
 ---
 bool success
 string message
-string spoken            # 사용자에게 보여 줄 결과 문장
-int32 steps_done         # 성공한 단계 수
-int32 failed_step        # 실패한 단계 번호 (0 부터), 없으면 -1
+string spoken            # the result sentence to show the user
+int32 steps_done         # number of steps that succeeded
+int32 failed_step        # number of the failed step (from 0), -1 if none
 ---
-int32 step               # 현재 단계 (0 부터)
+int32 step               # the current step (from 0)
 int32 total
 string action
 string phase

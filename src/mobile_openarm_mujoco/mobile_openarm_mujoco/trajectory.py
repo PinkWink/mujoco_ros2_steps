@@ -3,7 +3,7 @@
 import math
 import numpy as np
 
-LIMIT_TOLERANCE = 0.02  # rad. MoveIt 의 계획용 한계가 URDF 보다 0.01 넓다(joint_limits.yaml); 그보다 커야 한다. 액추에이터 ctrlrange 가 어차피 클램프한다.
+LIMIT_TOLERANCE = 0.02  # rad. MoveIt plans with limits 0.01 wider than the URDF (joint_limits.yaml); this must be larger. The actuator ctrlrange clamps anyway.
 
 
 def seconds(duration):
