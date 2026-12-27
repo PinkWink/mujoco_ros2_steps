@@ -30,6 +30,7 @@ Each episode has a guide in `episodes/`. Guides are added as the videos are made
 | 2. MuJoCo Install and the Viewer | [episodes/02_install_and_viewer](episodes/02_install_and_viewer/README.md) |
 | 3. Reading MJCF: body, joint, geom | [episodes/03_reading_mjcf](episodes/03_reading_mjcf/README.md) |
 | 4. Actuators and sensors | [episodes/04_actuator_and_sensor](episodes/04_actuator_and_sensor/README.md) |
+| 5. Python API: MjModel, MjData, mj_step (and 5-1: code) | [episodes/05_python_api](episodes/05_python_api/README.md) |
 
 ## Folders
 
