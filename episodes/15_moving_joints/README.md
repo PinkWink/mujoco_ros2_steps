@@ -84,3 +84,31 @@ The gripper opens from 0.025 m to 0.04 m. When it closes on a cup it cannot reac
 result says `stalled: true` instead: that is how the sender knows it holds something.
 
 Stop the launch with Ctrl+C in terminal 1.
+
+## 6. Reading the code: bridge.py (episodes 15-1 to 15-4)
+
+`src/mobile_openarm_mujoco/mobile_openarm_mujoco/bridge.py`, 447 lines.
+
+| Episode | Lines | What |
+|---|---|---|
+| 15-1 | 1 – 135 | `Bridge`: subscribers, publishers, the action servers, `receive_command`, `set_actor` |
+| 15-2 | 136 – 236 | `advance` (one tick) and `publish_state` |
+| 15-3 | 237 – 341 | the arguments of `main`, building `Physics` and the node |
+| 15-4 | 342 – 447 | cameras, the viewer, the loop, shutting down |
+
+One tick of the loop (100 Hz):
+
+1. `rclpy.spin_once` up to 8 times: velocity commands and action goals come in
+2. `advance()`: `controllers.update()` → may the base drive? → `physics.step()` → `/clock`
+3. every 2nd tick `publish_state()`: `/odom`, TF `odom → base_footprint`, `/joint_states`, `/ground_truth`
+4. every 10th tick: `/scan`, the object poses, the actors
+5. cameras (only with a camera handler), `viewer.sync()` every 3rd tick, sleep until the deadline
+
+The base drives only when no arm goal is running, both arms are in a drive pose and the last command is
+younger than 0.5 s.
+
+Camera images are not published as topics: a handler (a Python function or class given with
+`--camera-handler`) receives them inside the bridge process.
+
+Most arguments are set by the launch file from `sim_config.yaml` in the workspace root (`profile: high`
+or `low`, `viewer`, `rviz`, ...). On a slow PC try `profile: low`.
