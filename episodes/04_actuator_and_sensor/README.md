@@ -83,7 +83,8 @@ numbers (a position is three). MuJoCo writes them into `data.sensordata` on ever
 - The weight to hold is about the same, so a smaller `kp` needs a larger difference.
 - `--kp` sets both actuators, so with 5 joint2 sags too (0.077 rad).
 - With 5000 MuJoCo prints `WARNING: Nan, Inf or huge value in QACC ... The simulation is unstable` and resets
-  the simulation; that is why every number is 0. `kp` is a choice between sag and stability.
+  the simulation; that is why every number is 0. It also writes the warning to `MUJOCO_LOG.TXT` in the current
+  folder. `kp` is a choice between sag and stability.
 
 ## Next
 
