@@ -79,6 +79,59 @@ python render_camera.py --every 1       # a picture on every step
 The numbers are from the recording PC and depend on the computer and its GPU. A picture costs far more than a
 step, so a camera takes only as many pictures as are needed.
 
+## 5. Code: cameras.py, CameraRig (episode 6-1)
+
+`src/mobile_openarm_mujoco/mobile_openarm_mujoco/cameras.py`, lines 1 - 158. The robot's code does what
+`render_camera.py` did, behind one class.
+
+| Lines | What |
+|---|---|
+| 1 - 24 | The promises of the file (no ROS, one thread) and `CameraFrame`: `rgb`, `depth_m`, `segmentation`, `K`, `T_world_optical`, `sim_time` |
+| 27 - 55 | `CameraRig.__init__` and `_check`: the size must fit the offscreen buffer of the MJCF, the camera names, the creating thread, which geom groups are drawn |
+| 57 - 67 | `intrinsics`: `K` from `cam_fovy` and the picture size |
+| 69 - 115 | `_capture`: colour, then depth (pixels at the far limit become `inf`), then segmentation (geom id to body id), then the pose in the optical frame |
+| 117 - 130 | `read` and `read_all`: `mj_forward`, then capture. Simulation time does not advance |
+| 132 - 157 | `body_boxes` (a pixel box for every body in a segmentation map), `close`, use with `with` |
+
+```python
+from mobile_openarm_mujoco.cameras import CameraRig
+
+with CameraRig(model, data) as rig:              # 640 x 480 by default
+    frame = rig.read("tip_camera", depth=True, segmentation=True)
+    print(frame.rgb.shape, frame.depth_m.shape, frame.K)
+    print(rig.body_boxes(frame.segmentation))    # {body id: (x1, y1, x2, y2)}
+```
+
+- A wrong camera name raises `ValueError` and lists the names that exist.
+- A size larger than `<global offwidth offheight>` of the MJCF raises `ValueError`.
+- After `close()`, or from another thread, a call raises `RuntimeError`.
+- In `two_link_arm.xml` the two boxes are geoms of the world body, so `body_boxes` returns one box for the world.
+  The figures of the episode put each box into a body of its own.
+
+These cameras are ideal sensors without noise. The pictures and the depth of a real camera are not this clean.
+
+## 6. Code: CameraPump and camera_demo.py (episode 6-2)
+
+`cameras.py`, lines 160 - 199, and `camera_demo.py`, 46 lines.
+
+| File, lines | What |
+|---|---|
+| `cameras.py` 160 - 174 | `CameraPump(rig, handler, fps=5.0, ...)`: `handler` is a Python function of the same process |
+| `cameras.py` 176 - 185 | `fps` can be read and set while running |
+| `cameras.py` 187 - 199 | `update()`: called after every step, takes pictures only when one period of simulation time has passed, then calls `handler(frames)` |
+| `camera_demo.py` 1 - 11 | An example handler to replace with your own code |
+| `camera_demo.py` 13 - 27 | Saves at most once a simulation second, into `$MOBILE_OPENARM_MODEL_DIR/cameras` (default `~/.cache/mobile_openarm/cameras`) |
+| `camera_demo.py` 28 - 46 | `<camera>.png`, `<camera>_depth.npy`, `frames.json`: written under a temporary name, then renamed, always the newest frame only |
+
+| fps | Calls of the handler in 2 s of simulation |
+|---|---|
+| 1 | 2 |
+| 5 (the default) | 10 |
+| 20 | 40 |
+
+The rate follows simulation time, not real time. The handler runs inside the simulation loop, so the simulation
+waits while it works.
+
 ## Next
 
-Episode 6-1 reads `cameras.py`, the code that runs the cameras of the PL-2M.
+Episode 7 writes the same arm as a URDF and converts it to MJCF.
