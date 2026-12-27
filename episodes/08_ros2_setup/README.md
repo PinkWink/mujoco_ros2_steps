@@ -8,7 +8,7 @@ https://docs.ros.org/en/jazzy/Installation/Ubuntu-Install-Debs.html
 
 ```bash
 ls /opt/ros                     # jazzy
-cd ~/mujoco_ros2_steps          # the clone of episode 2 (or: git clone https://github.com/PinkWink/mujoco_ros2_steps)
+cd ~/mujoco_ros2_steps          # the clone of episode 3 (or: git clone https://github.com/PinkWink/mujoco_ros2_steps)
 git pull
 ```
 
