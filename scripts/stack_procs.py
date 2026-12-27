@@ -84,19 +84,19 @@ def kill(procs, wait=8.0):
 
 def main():
     ap = argparse.ArgumentParser()
-    ap.add_argument("--all", action="store_true", help="exec 로 띄운 도구까지 보기")
-    ap.add_argument("--kill", action="store_true", help="이 워크스페이스의 프로세스를 모두 종료")
+    ap.add_argument("--all", action="store_true", help="also show tools started with exec")
+    ap.add_argument("--kill", action="store_true", help="stop all processes of this workspace")
     ap.add_argument("--quiet", action="store_true")
     a = ap.parse_args()
     procs = ours()
     if a.kill:
         if not procs:
-            print("정리할 프로세스가 없습니다.")
+            print("No processes to clean up.")
             return 0
         for pid, cmd in procs:
-            print(f"  종료: {pid:>7}  {short(cmd)}")
+            print(f"  stopped: {pid:>7}  {short(cmd)}")
         n, forced = kill(procs)
-        print(f"{n}개 종료" + (f" (그중 {forced}개는 SIGKILL)" if forced else ""))
+        print(f"{n} stopped" + (f" ({forced} of them with SIGKILL)" if forced else ""))
         return 0
     shown = procs if a.all else [(p, c) for p, c in procs if is_sim(c)]
     if shown and not a.quiet:

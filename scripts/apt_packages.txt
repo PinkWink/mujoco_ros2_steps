@@ -1,5 +1,5 @@
-# 강좌에 필요한 apt 패키지. install_lecture.sh가 빠진 것을 설치하고, doctor가 같은 목록으로 확인한다.
-# 한 줄에 하나, # 뒤는 주석.
+# apt packages the course needs. install.sh installs the missing ones, doctor checks with the same list.
+# One per line; text after # is a comment.
 python3-venv
 python3-pip
 python3-colcon-common-extensions

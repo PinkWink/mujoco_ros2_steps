@@ -10,9 +10,9 @@ if [[ "$MOBILE_ENV_MODE" == conda ]]; then
   source "${PINKY_CONDA:-/opt/miniconda3}/etc/profile.d/conda.sh"
   conda activate pinky-jazzy
 elif [[ "$MOBILE_ENV_MODE" == native ]]; then
-  # 새 터미널에서 source 없이 실행해도 되도록 ROS 2 Jazzy와 venv를 스스로 켠다.
+  # Turns on ROS 2 Jazzy and the venv itself, so it works in a new terminal without any source.
   if [[ "${ROS_DISTRO:-}" != jazzy ]]; then
-    [[ -f /opt/ros/jazzy/setup.bash ]] || { echo 'ROS 2 Jazzy(/opt/ros/jazzy)가 없습니다.' >&2; exit 1; }
+    [[ -f /opt/ros/jazzy/setup.bash ]] || { echo 'ROS 2 Jazzy (/opt/ros/jazzy) not found.' >&2; exit 1; }
     set +e; source /opt/ros/jazzy/setup.bash; set -e
   fi
   MOBILE_VENV="$MOBILE_WORKSPACE/.venv"
@@ -21,7 +21,7 @@ elif [[ "$MOBILE_ENV_MODE" == native ]]; then
       [[ -n "${CONDA_PREFIX:-}" ]] && PATH="$(tr ':' '\n' <<<"$PATH" | grep -v "^${CONDA_PREFIX%/envs/*}" | paste -sd: -)"
       source "$MOBILE_VENV/bin/activate"
     else
-      echo 'venv(.venv)가 없습니다. ./scripts/install.sh 를 먼저 실행하세요.' >&2; exit 1
+      echo 'No venv (.venv). Run ./scripts/install.sh first.' >&2; exit 1
     fi
   fi
 else echo 'MOBILE_ENV_MODE must be auto, conda, or native.' >&2; exit 1; fi
@@ -54,9 +54,9 @@ if [[ "$command" == stop ]]; then
 fi
 case "$command" in
   start|nav|drive|slam|moveit|display)
-    # 이전 실행이 남아 있으면 같은 이름의 액션 서버가 둘이 되어 한 goal 을 두 번 실행한다.
+    # If an earlier run is still alive, there are two action servers of the same name and one goal runs twice.
     if [[ "${MOBILE_SKIP_PROC_CHECK:-0}" != 1 ]] && ! "$MOBILE_PYTHON" "$MOBILE_WORKSPACE/scripts/stack_procs.py" >&2; then
-      echo '위 프로세스가 이전 실행에서 남아 있습니다. 정리: ./scripts/robotworld stop  (그 뒤 다시 실행)' >&2; exit 1
+      echo 'The processes above are left from an earlier run. Clean up: ./scripts/robotworld stop  (then run again)' >&2; exit 1
     fi;;
 esac
 [[ -f install/local_setup.bash ]] || { echo 'Run ./scripts/robotworld build first.' >&2; exit 1; }

@@ -1,15 +1,15 @@
-"""pip check 를 강의 의존 트리 기준으로 판정한다.
+"""Judge pip check by the dependency tree of the course.
 
-venv 를 --system-site-packages 로 만들기 때문에 pip check 는 Ubuntu apt 패키지끼리의 충돌
-(예: apt yt-dlp 2024.04 가 websockets>=12 를 요구하지만 apt websockets 는 10.4)까지 보고한다.
-이런 충돌은 강의와 무관하므로 경고만 하고, 강의에 영향을 주는 충돌만 오류로 판정한다.
+The venv is made with --system-site-packages, so pip check also reports conflicts among Ubuntu apt packages
+(for example apt yt-dlp 2024.04 wants websockets>=12 while apt websockets is 10.4).
+Such conflicts do not matter for the course: they are warnings. Only conflicts that affect the course are errors.
 
-ERROR: 강의 의존 트리 안의 패키지가 깨졌거나, venv 에 설치된 패키지가 얽힌 충돌
-WARN:  강의 의존 트리 밖 apt 패키지끼리의 충돌, 해석할 수 없는 pip check 출력
+ERROR: a package inside the dependency tree of the course is broken, or a conflict involves a package in the venv
+WARN:  a conflict among apt packages outside the dependency tree, or pip check output that cannot be parsed
 
     python scripts/check_pip_deps.py requirements-mobile-openarm.txt requirements-lecture.txt
 
-종료 코드 0 = 통과, 1 = 오류. doctor.py 도 check() 를 가져다 쓴다.
+Exit code 0 = passed, 1 = error. doctor.py uses check() too.
 """
 import importlib.metadata as md
 import re
@@ -52,7 +52,7 @@ def check(req_files, out=print):
     dists = {}
     for d in md.distributions():
         name = d.metadata["Name"]
-        if name:  # 메타데이터가 깨진 배포판은 건너뛴다
+        if name:  # skip distributions with broken metadata
             dists.setdefault(norm(name), d)
     used = closure(requirement_names(req_files), dists)
 
@@ -64,14 +64,14 @@ def check(req_files, out=print):
     errors, warnings = [], []
     lines = [l for l in proc.stdout.splitlines() if l.strip() and not l.startswith("No broken requirements")]
     if proc.returncode != 0 and not lines:
-        # pip check 자체가 실패(출력 없음) → 판정 불가이므로 오류로 본다.
-        errors.append("pip check 실행 실패: " + (proc.stderr.strip() or f"exit {proc.returncode}"))
+        # pip check itself failed (no output): nothing can be judged, so it is an error.
+        errors.append("pip check failed to run: " + (proc.stderr.strip() or f"exit {proc.returncode}"))
         out("ERROR:", errors[-1])
     for line in lines:
         m = CONFLICT.match(line)
         if not m:
             warnings.append(line)
-            out("WARN (해석할 수 없는 pip check 출력):", line)
+            out("WARN (pip check output that cannot be parsed):", line)
             continue
         requirer, required = norm(m[1]), norm(m[2])
         if requirer in used or in_venv(requirer) or in_venv(required):
@@ -79,7 +79,7 @@ def check(req_files, out=print):
             out("ERROR:", line)
         else:
             warnings.append(line)
-            out("WARN (강의 의존 트리 밖 apt 패키지끼리 충돌, 무시):", line)
+            out("WARN (conflict among apt packages outside the dependency tree, ignored):", line)
     return errors, warnings
 
 
