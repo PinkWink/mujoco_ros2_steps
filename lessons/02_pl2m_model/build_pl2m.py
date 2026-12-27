@@ -7,6 +7,7 @@
 The model is written to /tmp/pl2m/warehouse.xml (the file name the package uses, whatever the world).
 """
 import argparse
+import time
 from collections import Counter
 from pathlib import Path
 
@@ -48,12 +49,18 @@ def main():
                 model.geom_rgba[i, 3] = 0
                 model.geom_matid[i] = -1
     if args.viewer:
-        scale = model.stat.extent / 1.6                    # the free camera starts from model.stat: aim it at the robot
-        model.stat.extent, model.stat.center = 1.6, (0, 0, 0.6)
-        model.vis.map.znear *= scale                       # both are multiples of the extent: keep the clip planes
-        model.vis.map.zfar *= scale
-        model.vis.global_.azimuth, model.vis.global_.elevation = 140, -15
-        mujoco.viewer.launch(model)
+        data = mujoco.MjData(model)
+        for i in range(model.ngeom):                       # the aisle paint of the default floor: not needed here
+            if model.geom_bodyid[i] == 0 and model.geom_group[i] == VISUAL:
+                model.geom_rgba[i, 3] = 0
+        with mujoco.viewer.launch_passive(model, data) as viewer:
+            viewer.cam.lookat[:] = (0, 0, 0.6)
+            viewer.cam.distance, viewer.cam.azimuth, viewer.cam.elevation = 3.0, 140, -15
+            while viewer.is_running():                     # the sliders of the Control panel write data.ctrl
+                start = time.time()
+                mujoco.mj_step(model, data)
+                viewer.sync()
+                time.sleep(max(0.0, model.opt.timestep - (time.time() - start)))
 
 
 if __name__ == "__main__":
