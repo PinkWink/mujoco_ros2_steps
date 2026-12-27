@@ -69,6 +69,34 @@ The transform computed from the URDF and the pose inside MuJoCo are the same.
 
 Stop the launch and the bridge with Ctrl+C. RViz may print an `[ERROR]` line while it closes; nothing is wrong.
 
+## 5. Code: urdf_bridge.py (episode 11-1)
+
+`lessons/01_mujoco_ros2/urdf_bridge.py`, 151 lines. The frame is that of `minimal_bridge.py` (episodes 9-1 and
+10-1); what differs:
+
+| Lines | What |
+|---|---|
+| 1 - 33 | No `/tf`, a new `/tip_pose`; `build` is imported from `urdf_to_mjcf.py` (episode 7-2) |
+| 41 - 65 | The model comes from `build()`; joint names and their places in `qpos` / `qvel` are read from the model; the viewer opens without its panels |
+| 67 - 74 | `on_cmd` warns about a wrong number of values or values that are not finite |
+| 76 - 98 | `publish_joints` also sends `effort` (`qfrc_actuator`) and computes no TF; `publish_tip_pose` sends the pose of `camera_optical_frame` seen from `base_link`, the answer the simulator knows |
+| 100 - 107 | The image is stamped with `camera_optical_frame` |
+| 109 - 147 | `spin` and `main` as in episode 10-1; the option is `--state-hz` |
+
+## 6. Code: view_urdf.launch.py (episode 11-2)
+
+`lessons/01_mujoco_ros2/view_urdf.launch.py`, 32 lines: the frame of every launch file.
+
+| Lines | What |
+|---|---|
+| 1 - 5 | Two ways to start it: with sliders, or with `sim:=true` next to a bridge |
+| 6 - 15 | The parts of a launch file: `LaunchDescription`, `DeclareLaunchArgument`, `LaunchConfiguration`, `UnlessCondition`, `Node`, `ParameterValue` |
+| 18 - 21 | `generate_launch_description()` is what `ros2 launch` calls; `sim` stands for a value that is known only at start; `use_sim_time` takes it as a bool |
+| 22 - 32 | The argument `sim`; `robot_state_publisher` with the URDF text as `robot_description`; the sliders unless `sim`; RViz with its config file |
+
+Two publishers of `/joint_states` (the bridge and the sliders) would make the robot jump between two values, so
+the sliders start only without a simulator.
+
 ## Next
 
-Episode 11-1 reads `urdf_bridge.py`.
+Episode 12 takes commands as an action instead of a topic.
