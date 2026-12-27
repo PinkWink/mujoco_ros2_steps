@@ -34,7 +34,7 @@ The storage room, for example, is the rectangle x 0 … 220, z 0 … 300 with 10
 
 ```bash
 python scripts/build_world.py          # saved artifacts/world/booth.xml
-ls artifacts/world/textures            # 33 pictures for the walls
+ls artifacts/world/textures            # 31 pictures for the walls
 grep -c "<geom" artifacts/world/booth.xml      # 393
 ```
 
