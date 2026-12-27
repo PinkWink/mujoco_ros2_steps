@@ -33,6 +33,7 @@ Each episode has a guide in `episodes/`. Guides are added as the videos are made
 | 5. Python API: MjModel, MjData, mj_step (and 5-1: code) | [episodes/05_python_api](episodes/05_python_api/README.md) |
 | 6. Cameras and rendering (and 6-1, 6-2: code) | [episodes/06_camera_and_rendering](episodes/06_camera_and_rendering/README.md) |
 | 7. From URDF to MJCF (and 7-1, 7-2: code) | [episodes/07_urdf_to_mjcf](episodes/07_urdf_to_mjcf/README.md) |
+| 8. ROS 2 setup | [episodes/08_ros2_setup](episodes/08_ros2_setup/README.md) |
 
 ## Folders
 
