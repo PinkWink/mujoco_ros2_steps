@@ -48,6 +48,11 @@ def main():
                 model.geom_rgba[i, 3] = 0
                 model.geom_matid[i] = -1
     if args.viewer:
+        scale = model.stat.extent / 1.6                    # the free camera starts from model.stat: aim it at the robot
+        model.stat.extent, model.stat.center = 1.6, (0, 0, 0.6)
+        model.vis.map.znear *= scale                       # both are multiples of the extent: keep the clip planes
+        model.vis.map.zfar *= scale
+        model.vis.global_.azimuth, model.vis.global_.elevation = 140, -15
         mujoco.viewer.launch(model)
 
 
