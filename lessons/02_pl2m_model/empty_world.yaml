@@ -1,0 +1,5 @@
+# A floor and nothing else: the robot alone, without the booth.
+name: empty_floor
+size: [15.0, 11.0]
+boxes: []
+objects: []
