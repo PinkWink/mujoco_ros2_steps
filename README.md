@@ -57,6 +57,7 @@ Each episode has a guide in `episodes/`. Guides are added as the videos are made
 | 29. ArUco docking (and 29-1 to 29-3: code) | [episodes/29_aruco_docking](episodes/29_aruco_docking/README.md) |
 | 30. Carrying a cup across the booth (and 30-1 to 30-6: code) | [episodes/30_carry_a_cup](episodes/30_carry_a_cup/README.md) |
 | 31. Advanced 1: finding the cups with the depth camera (and 31-1: code) | [episodes/31_find_cups](episodes/31_find_cups/README.md) |
+| 32. Advanced 2: picking with the position the camera found | [episodes/32_pick_by_camera](episodes/32_pick_by_camera/README.md) |
 
 ## Folders
 
