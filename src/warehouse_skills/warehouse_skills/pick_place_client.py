@@ -17,7 +17,7 @@ def main(args=None):
     parser.add_argument("from_station", nargs="?", default="drinks")
     parser.add_argument("to_station", nargs="?", default="consult_1")
     parser.add_argument("--arm", default="", choices=["", "left", "right"])
-    parser.add_argument("--phase", default="", choices=["", "all", "pick", "place"], help="pick: 집고 운반 자세까지, place: 든 물체 놓기")
+    parser.add_argument("--phase", default="", choices=["", "all", "pick", "place"], help="pick: grasp and go to the carry pose, place: put down the held object")
     parser.add_argument("--timeout", type=float, default=600.0)
     options = parser.parse_args(args)
     rclpy.init()

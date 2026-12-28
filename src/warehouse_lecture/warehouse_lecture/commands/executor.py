@@ -40,7 +40,7 @@ from warehouse_interfaces.action import ExecuteCommand, PickPlace
 from warehouse_interfaces.msg import Detection3DArray
 
 from ..memory.locations import Locations
-from .schema import PLACE_KO, TARGET_KO, Intent, RobotCommand  # noqa: F401 - re-exported for examples
+from .schema import PLACE_NAME, TARGET_NAME, Intent, RobotCommand  # noqa: F401 - re-exported for examples
 
 class CommandError(Exception):
     pass
@@ -85,11 +85,11 @@ class CommandExecutor(Node):
         result = ExecuteCommand.Result()
         if cmd.intent == Intent.stop:
             self.stop_everything()
-            result.success, result.message, result.spoken = True, "stopped", "정지했습니다."
+            result.success, result.message, result.spoken = True, "stopped", "Stopped."
             handle.succeed()
             return result
         if not self.busy.acquire(blocking=False):
-            result.success, result.message, result.spoken = False, "busy", "지금 다른 명령을 수행 중입니다."
+            result.success, result.message, result.spoken = False, "busy", "Busy with another command right now."
             handle.abort()
             return result
         self.cancel_flag = False
@@ -98,7 +98,7 @@ class CommandExecutor(Node):
             handle.publish_feedback(ExecuteCommand.Feedback(phase=phase, detail=detail))
             self.get_logger().info(f"[{cmd.intent.value}/{phase}] {detail}")
             if handle.is_cancel_requested or self.cancel_flag:
-                raise CommandError("취소됨")
+                raise CommandError("cancelled")
 
         try:
             problems = cmd.validate_world()
@@ -108,7 +108,7 @@ class CommandExecutor(Node):
             result.success, result.message, result.spoken = True, "ok", spoken
             handle.succeed()
         except CommandError as error:
-            result.success, result.message, result.spoken = False, str(error), f"실패했습니다: {error}"
+            result.success, result.message, result.spoken = False, str(error), f"Failed: {error}"
             self.get_logger().error(f"{cmd.intent.value} failed: {error}")
             if handle.is_cancel_requested:
                 handle.canceled()
@@ -133,9 +133,9 @@ class CommandExecutor(Node):
     # --- generic action call ----------------------------------------------------
     def call(self, client, goal, timeout, name, on_feedback=None):
         if not client.wait_for_server(timeout_sec=10.0):
-            raise CommandError(f"{name} 서버가 없다")
+            raise CommandError(f"the {name} server is not available")
         def relay(msg):
-            # Runs on a ROS callback thread: a CommandError ("취소됨") raised here would only reach the executor.
+            # Runs on a ROS callback thread: a CommandError ("cancelled") raised here would only reach the executor.
             # Turn it into the flag so the loop below cancels the sub-action on the calling thread.
             try:
                 on_feedback(msg)
@@ -146,7 +146,7 @@ class CommandExecutor(Node):
         self.wait(future, 10.0)
         gh = future.result()
         if gh is None or not gh.accepted:
-            raise CommandError(f"{name} 거부됨")
+            raise CommandError(f"{name} rejected the goal")
         self.active = gh
         rf = gh.get_result_async()
         start = time.monotonic()
@@ -154,10 +154,10 @@ class CommandExecutor(Node):
             if self.cancel_flag:
                 gh.cancel_goal_async()
                 self.wait(rf, 15.0)
-                raise CommandError("취소됨")
+                raise CommandError("cancelled")
             if time.monotonic() - start > timeout:
                 gh.cancel_goal_async()
-                raise CommandError(f"{name} 시간 초과")
+                raise CommandError(f"{name} timed out")
             time.sleep(0.05)
         self.active = None
         return rf.result()
@@ -172,7 +172,7 @@ class CommandExecutor(Node):
     def arms_to(self, pose, feedback, side="both"):
         if pose == self.arm_pose_name and side == "both":
             return
-        feedback("arm", f"팔을 {pose} 자세로")
+        feedback("arm", f"arms to the {pose} pose")
         goal = MoveGroup.Goal()
         req = goal.request
         req.group_name = "both_arms" if side == "both" else side + "_arm"
@@ -183,7 +183,7 @@ class CommandExecutor(Node):
         for s in (["left", "right"] if side == "both" else [side]):
             state = self.srdf.find(f"group_state[@group='{s}_arm'][@name='{pose}']")
             if state is None:
-                raise CommandError(f"SRDF 에 {pose} 자세가 없다")
+                raise CommandError(f"the SRDF has no {pose} pose")
             for j in state.findall("joint"):
                 c.joint_constraints.append(JointConstraint(joint_name=j.get("name"), position=float(j.get("value")), tolerance_above=0.01, tolerance_below=0.01, weight=1.0))
         req.goal_constraints = [c]
@@ -191,7 +191,7 @@ class CommandExecutor(Node):
         goal.planning_options.planning_scene_diff.robot_state.is_diff = True
         r = self.call(self.move, goal, 90.0, "MoveIt")
         if r.status != GoalStatus.STATUS_SUCCEEDED or r.result.error_code.val != MoveItErrorCodes.SUCCESS:
-            raise CommandError(f"팔 이동 실패 (MoveIt error {r.result.error_code.val})")
+            raise CommandError(f"arm motion failed (MoveIt error {r.result.error_code.val})")
         self.arm_pose_name = pose if side == "both" else None
 
     def nav_goal(self, x, y, yaw):
@@ -211,21 +211,21 @@ class CommandExecutor(Node):
         """Nav2 to a named place without touching the arms. Recovery: a person often stands on the goal
         (patrol paths cross the aisles), so wait and retry once, then fall back to a point 0.6 m short of the goal."""
         x, y, yaw = self.locations.goal(key)
-        name = PLACE_KO.get(key, key)
-        attempts = [(x, y, yaw, f"{name} ({x:.1f}, {y:.1f}) 로 이동"), (x, y, yaw, "목표가 막혀 5초 후 재시도")]
+        name = PLACE_NAME.get(key, key)
+        attempts = [(x, y, yaw, f"going to {name} ({x:.1f}, {y:.1f})"), (x, y, yaw, "the goal is blocked, retrying after 5 s")]
         here = self.robot_xy()
         if here:
             d = math.hypot(x - here[0], y - here[1])
             if d > 0.8:
                 fx, fy = x - 0.6 * (x - here[0]) / d, y - 0.6 * (y - here[1]) / d
-                attempts.append((fx, fy, yaw, f"목표 0.6 m 앞 ({fx:.1f}, {fy:.1f}) 로 대체"))
+                attempts.append((fx, fy, yaw, f"falling back to 0.6 m short of the goal ({fx:.1f}, {fy:.1f})"))
         last = [None]
 
         def on_fb(m):
             d = m.feedback.distance_remaining
             if last[0] is None or abs(d - last[0]) > 0.5:
                 last[0] = d
-                feedback("navigate", f"남은 거리 {d:.1f} m")
+                feedback("navigate", f"{d:.1f} m to go")
 
         status = None
         for i, (gx, gy, gyaw, text) in enumerate(attempts):
@@ -236,7 +236,7 @@ class CommandExecutor(Node):
             status = r.status
             if status == GoalStatus.STATUS_SUCCEEDED:
                 return
-        raise CommandError(f"이동 실패 (Nav2 status {status})")
+        raise CommandError(f"navigation failed (Nav2 status {status})")
 
     def robot_xy(self):
         try:
@@ -262,7 +262,7 @@ class CommandExecutor(Node):
         det = self.detections
         xy = self.robot_xy()
         place = self.locations.nearest(*xy)[0] if xy else None
-        state = {"robot_place": PLACE_KO.get(place, place or "알 수 없음"), "people": [], "parcels": {}, "objects": {}}
+        state = {"robot_place": PLACE_NAME.get(place, place or "an unknown place"), "people": [], "parcels": {}, "objects": {}}
         if det is None:
             return state
         seen, objects = [], Counter()
@@ -274,7 +274,7 @@ class CommandExecutor(Node):
                 if any(l == d.label and math.hypot(x - sx, y - sy) < 0.5 for l, sx, sy in seen):
                     continue
                 seen.append((d.label, x, y))
-                near = PLACE_KO.get(self.locations.nearest(x, y)[0], "알 수 없음")
+                near = PLACE_NAME.get(self.locations.nearest(x, y)[0], "unknown")
             else:
                 near = None
             if d.label == "person":
@@ -283,7 +283,7 @@ class CommandExecutor(Node):
             elif d.label.startswith("cup_"):
                 state["parcels"][d.label[4:]] = near
             else:
-                objects[TARGET_KO.get(d.label, d.label)] += 1
+                objects[TARGET_NAME.get(d.label, d.label)] += 1
         state["objects"] = dict(objects)
         return state
 
@@ -291,13 +291,13 @@ class CommandExecutor(Node):
         """One sentence from the world state (a fixed template: where the robot is, people and cups in view)."""
         people = state["people"]
         no_helmet = sum(not p["helmet"] for p in people)
-        return f"{state['robot_place']}에 있습니다. 사람 {len(people)}명" + (f", 그중 안전모 미착용 {no_helmet}명" if no_helmet else "") + \
-               (f", 컵 {', '.join(state['parcels'])}" if state["parcels"] else "") + "."
+        return f"I am at {state['robot_place']}. People seen: {len(people)}" + (f", {no_helmet} of them without a helmet" if no_helmet else "") + \
+               (f", cups: {', '.join(state['parcels'])}" if state["parcels"] else "") + "."
 
     # --- intents ------------------------------------------------------------------
     def do_move_object(self, cmd, feedback):
         self.arms_to("transport", feedback)
-        feedback("pick_place", f"{TARGET_KO[cmd.target]}: {cmd.source.value} -> {cmd.destination.value}")
+        feedback("pick_place", f"{TARGET_NAME[cmd.target]}: {cmd.source.value} -> {cmd.destination.value}")
         goal = PickPlace.Goal(object=cmd.target, from_station=cmd.source.value, to_station=cmd.destination.value, arm="", phase="all")
         last = [""]
 
@@ -310,22 +310,22 @@ class CommandExecutor(Node):
         r = self.call(self.pick, goal, 900.0, "PickPlace", on_fb)
         self.arm_pose_name = "transport"
         if r.status != GoalStatus.STATUS_SUCCEEDED or not r.result.success:
-            raise CommandError(f"운반 실패: {r.result.message}")
-        return f"{TARGET_KO[cmd.target]}를 {PLACE_KO[cmd.destination.value]}에 옮겼습니다."
+            raise CommandError(f"transport failed: {r.result.message}")
+        return f"Moved {TARGET_NAME[cmd.target]} to {PLACE_NAME[cmd.destination.value]}."
 
     def do_go_to(self, cmd, feedback):
         self.navigate(cmd.destination.value, feedback)
-        return f"{PLACE_KO[cmd.destination.value]}에 도착했습니다."
+        return f"Arrived at {PLACE_NAME[cmd.destination.value]}."
 
     def do_find(self, cmd, feedback):
-        what = TARGET_KO.get(cmd.target, cmd.target) + ("".join(f" ({k}={v})" for k, v in cmd.attribute_dict().items()))
+        what = TARGET_NAME.get(cmd.target, cmd.target) + ("".join(f" ({k}={v})" for k, v in cmd.attribute_dict().items()))
         hits = self.matching_detections(cmd)
         visited = 0
         for wp in self.locations.patrol:
             if hits:
                 break
             visited += 1
-            feedback("search", f"{what} 을(를) 찾는 중: 순찰 {visited}/{len(self.locations.patrol)}")
+            feedback("search", f"looking for {what}: patrol {visited}/{len(self.locations.patrol)}")
             self.arms_to("transport", feedback)
             goal = self.nav_goal(wp[0], wp[1], wp[2])
             found = []
@@ -345,34 +345,34 @@ class CommandExecutor(Node):
                 self.cmd_vel.publish(Twist())
             hits = found or self.matching_detections(cmd)
         if not hits:
-            raise CommandError(f"{what} 을(를) 순찰 경로에서 찾지 못했다")
+            raise CommandError(f"could not find {what} on the patrol route")
         d = max(hits, key=lambda h: h.score)
-        place = PLACE_KO.get(self.locations.nearest(d.position.point.x, d.position.point.y)[0], "알 수 없는 곳")
-        return f"{what} 을(를) {place} 근처 ({d.position.point.x:.1f}, {d.position.point.y:.1f})에서 찾았습니다."
+        place = PLACE_NAME.get(self.locations.nearest(d.position.point.x, d.position.point.y)[0], "an unknown place")
+        return f"Found {what} near {place} ({d.position.point.x:.1f}, {d.position.point.y:.1f})."
 
     def do_report(self, cmd, feedback):
-        feedback("report", "상황 정리")
+        feedback("report", "summarising the situation")
         return self.narrate(self.world_state())
 
     def do_answer(self, cmd, feedback):
-        feedback("answer", cmd.reply or "질문에 답변")
+        feedback("answer", cmd.reply or "answering the question")
         # A reply carried by the command is spoken as is; otherwise answer from the world state.
         return cmd.reply if cmd.reply else self.narrate(self.world_state())
 
     def do_arm_pose(self, cmd, feedback):
         self.arms_to(cmd.target, feedback)
-        return f"팔을 {cmd.target} 자세로 바꿨습니다."
+        return f"Moved the arms to the {cmd.target} pose."
 
     def do_gripper(self, cmd, feedback):
         pos = 0.044 if cmd.target == "open" else 0.012
-        feedback("gripper", f"양쪽 그리퍼 {cmd.target}")
+        feedback("gripper", f"both grippers {cmd.target}")
         for side, client in self.grippers.items():
             goal = GripperCommand.Goal()
             goal.command.position, goal.command.max_effort = float(pos), 25.0
             r = self.call(client, goal, 15.0, f"{side} gripper")
             if r.status != GoalStatus.STATUS_SUCCEEDED:
-                raise CommandError(f"{side} 그리퍼 실패")
-        return f"그리퍼를 {'열었' if cmd.target == 'open' else '닫았'}습니다."
+                raise CommandError(f"the {side} gripper failed")
+        return f"{'Opened' if cmd.target == 'open' else 'Closed'} the grippers."
 
 
 def main():

@@ -5,27 +5,21 @@ consult tables), checks a plan before it runs, and is updated from the Task Mana
 steps that actually finished change the belief).
 
     world = WorldState()                      # all three cups on the drinks stand
-    world.check(plan)                         # [] or ["분홍 컵은 1번 상담 테이블에 있다 (계획: 음료대에서 집기)"]
+    world.check(plan)                         # [] or ["the pink cup is at consult table 1 (plan: pick it up at the drinks stand)"]
     world.apply(plan, result.steps_done, result.success)
 """
 
 from .plan import StepAction
-from .schema import PARCELS, PLACE_KO, TARGET_KO
+from .schema import PARCELS, PLACE_NAME, TARGET_NAME
 
 HELD = "held"          # in the gripper
-
-
-def topic(word):
-    """Word + topic particle: 은 after a final consonant (컵은), 는 after a vowel (상자는)."""
-    code = ord(word[-1]) - 0xAC00 if word else -1
-    return word + ("은" if 0 <= code < 11172 and code % 28 else "는")
 UNKNOWN = "unknown"    # a pick/place failed half-way: look before trusting the belief
 
 
 # Who sits at the consult tables (booth design + robotworld scenario.yaml).
 GUESTS = {
-    "consult_1": "분홍 맨투맨을 입은 남성 (안쪽 테이블)",
-    "consult_2": "흰 상의를 입은 여성 손님 (입구 쪽 테이블)",
+    "consult_1": "a man in a pink sweatshirt (inner table)",
+    "consult_2": "a woman guest in a white top (table near the entrance)",
 }
 
 
@@ -40,8 +34,8 @@ class WorldState:
         return self.parcels.get(parcel, UNKNOWN)
 
     def describe(self):
-        """One Korean line, e.g. '분홍 컵: 1번 상담 테이블 · 파란 컵: 음료대 · 노란 컵: 음료대'"""
-        return " · ".join(f"{TARGET_KO[p]}: {self._ko(loc)}" for p, loc in self.parcels.items())
+        """One line, e.g. 'the pink cup: consult table 1 · the blue cup: the drinks stand · the yellow cup: the drinks stand'"""
+        return " · ".join(f"{TARGET_NAME[p]}: {self._ko(loc)}" for p, loc in self.parcels.items())
 
     # --- before running -----------------------------------------------------
     def check(self, plan):
@@ -56,14 +50,14 @@ class WorldState:
                 origin[step.target] = loc
                 if loc not in (step.location.value, UNKNOWN, HELD):
                     origin[step.target] = "wrong_source"
-                    problems.append(f"{topic(TARGET_KO.get(step.target, step.target))} {self._ko(loc)}에 있다 "
-                                    f"(계획: {self._ko(step.location.value)}에서 집기)")
+                    problems.append(f"{TARGET_NAME.get(step.target, step.target)} is at {self._ko(loc)} "
+                                    f"(plan: pick it up at {self._ko(step.location.value)})")
                 belief[step.target], held = HELD, step.target
             elif step.action == StepAction.place and held:
                 if belief.get(held) == HELD and self.parcels.get(held) == step.location.value:
                     if origin.get(held) == "wrong_source":
                         problems.pop()      # say the simpler thing instead
-                    problems.append(f"{topic(TARGET_KO.get(held, held))} 이미 {self._ko(step.location.value)}에 있다")
+                    problems.append(f"{TARGET_NAME.get(held, held)} is already at {self._ko(step.location.value)}")
                 belief[held], held = step.location.value, None
         return problems
 
@@ -89,4 +83,4 @@ class WorldState:
 
     @staticmethod
     def _ko(loc):
-        return {HELD: "그리퍼(들고 있음)", UNKNOWN: "확인 필요"}.get(loc, PLACE_KO.get(loc, loc))
+        return {HELD: "the gripper (held)", UNKNOWN: "unknown (needs checking)"}.get(loc, PLACE_NAME.get(loc, loc))

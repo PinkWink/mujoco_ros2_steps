@@ -1,4 +1,4 @@
-"""Named warehouse locations: map coordinates <-> Korean/English names."""
+"""Named warehouse locations: map coordinates <-> names and aliases."""
 
 from pathlib import Path
 import math
@@ -52,14 +52,12 @@ class Locations:
             return None, best_d
         return best, best_d
 
-    def describe(self, x, y, language="ko"):
+    def describe(self, x, y):
         name, d = self.nearest(x, y)
         if name is None:
-            return f"({x:.1f}, {y:.1f}) 지점" if language == "ko" else f"at ({x:.1f}, {y:.1f})"
+            return f"at ({x:.1f}, {y:.1f})"
         label = self.locations[name]["aliases"][0] if self.locations[name].get("aliases") else name
-        if language == "ko":
-            return f"{label} 근처" if d > 0.6 else f"{label} 바로 앞"
-        return f"near {name}" if d > 0.6 else f"at {name}"
+        return f"near {label}" if d > 0.6 else f"right at {label}"
 
     def prompt_table(self):
         """Compact text: one line per place."""

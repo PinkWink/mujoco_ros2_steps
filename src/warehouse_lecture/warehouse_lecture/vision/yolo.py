@@ -15,7 +15,7 @@ import numpy as np
 
 from .labels import CLASSES
 
-DEFAULT_WEIGHTS = "weights/warehouse_yolo11n_s320_320_openvino_model"  # 320 으로 미세조정한 모델의 OpenVINO 내보내기
+DEFAULT_WEIGHTS = "weights/warehouse_yolo11n_s320_320_openvino_model"  # OpenVINO export of the model fine-tuned at 320
 
 
 def resolve_weights(path=None):

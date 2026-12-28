@@ -24,19 +24,7 @@ from warehouse_interfaces.action import ExecutePlan, PickPlace
 
 from .executor import CommandError, CommandExecutor
 from .plan import RobotPlan, StepAction
-from .schema import PLACE_KO, TARGET_KO, Intent, RobotCommand
-
-
-def subject_particle(word):
-    """Korean subject particle: 이 after a final consonant, 가 after a vowel (컵이, 사람이)."""
-    code = ord(word[-1]) - 0xAC00 if word else -1
-    return "이" if 0 <= code < 11172 and code % 28 else "가"
-
-
-def object_particle(word):
-    """Word + object particle: 을 after a final consonant (컵을), 를 after a vowel (상자를)."""
-    code = ord(word[-1]) - 0xAC00 if word else -1
-    return word + ("을" if 0 <= code < 11172 and code % 28 else "를")
+from .schema import PLACE_NAME, TARGET_NAME, Intent, RobotCommand
 
 
 class TaskManager(CommandExecutor):
@@ -56,7 +44,7 @@ class TaskManager(CommandExecutor):
         result = ExecutePlan.Result()
         result.steps_done, result.failed_step = 0, -1
         if not self.busy.acquire(blocking=False):
-            result.success, result.message, result.spoken = False, "busy", "지금 다른 명령을 수행 중입니다."
+            result.success, result.message, result.spoken = False, "busy", "Busy with another command right now."
             handle.abort()
             return result
         self.cancel_flag = False
@@ -71,14 +59,14 @@ class TaskManager(CommandExecutor):
                     handle.publish_feedback(ExecutePlan.Feedback(step=int(_i), total=int(total), action=_step.action.value, phase=phase, detail=detail))
                     self.get_logger().info(f"[{_i + 1}/{total} {_step.action.value}/{phase}] {detail}")
                     if handle.is_cancel_requested or self.cancel_flag:
-                        raise CommandError("취소됨")
+                        raise CommandError("cancelled")
 
                 feedback("start", step.note or step.describe())
                 try:
                     said.append(self.run_step(step, feedback))
                 except CommandError as error:
                     result.failed_step = int(i)
-                    raise CommandError(f"{i + 1}단계({step.note or step.describe()}) 실패: {error}")
+                    raise CommandError(f"Step {i + 1} ({step.note or step.describe()}) failed: {error}")
                 result.steps_done = int(i + 1)
             result.success, result.message = True, "ok"
             result.spoken = self.summarize(plan, said)
@@ -86,13 +74,13 @@ class TaskManager(CommandExecutor):
         except CommandError as error:
             result.success, result.message = False, str(error)
             if handle.is_cancel_requested:
-                done = f"{result.steps_done}단계까지 마치고 " if result.steps_done else ""
-                result.spoken = f"{done}취소했습니다."
+                done = f" after step {result.steps_done}" if result.steps_done else ""
+                result.spoken = f"Cancelled{done}."
             else:
-                done = f"{result.steps_done}단계까지 마쳤지만 " if result.steps_done else ""
-                result.spoken = f"{done}실패했습니다: {error}"
+                done = f"Finished up to step {result.steps_done}, then failed" if result.steps_done else "Failed"
+                result.spoken = f"{done}: {error}"
             if self.held:
-                result.spoken += f" {object_particle(TARGET_KO.get(self.held, self.held))} 아직 들고 있습니다."
+                result.spoken += f" Still holding {TARGET_NAME.get(self.held, self.held)}."
             self.get_logger().error(f"plan failed: {error}")
             if handle.is_cancel_requested:
                 handle.canceled()
@@ -112,7 +100,7 @@ class TaskManager(CommandExecutor):
             parts = [s for step, s in zip(plan.steps, said) if step.action in actions and s]
             if parts:
                 return " ".join(parts[-2:])
-        return plan.summary or "완료했습니다."
+        return plan.summary or "Done."
 
     # --- steps ------------------------------------------------------------------------
     def run_step(self, step, feedback):
@@ -138,47 +126,47 @@ class TaskManager(CommandExecutor):
             self.navigate(key, feedback)                 # arms -> transport, then Nav2
         else:
             self.drive_to(key, feedback)                 # holding: the carry pose is a driving pose, do not touch the arms
-        return f"{PLACE_KO.get(key, key)}에 도착했습니다."
+        return f"Arrived at {PLACE_NAME.get(key, key)}."
 
     def step_detect(self, step, feedback):
         cmd = RobotCommand(intent=Intent.find, target=step.target)
-        what = TARGET_KO.get(step.target, step.target)
+        what = TARGET_NAME.get(step.target, step.target)
         end = time.monotonic() + self.DETECT_TIMEOUT_S
         hits = self.matching_detections(cmd)
         while not hits and time.monotonic() < end:
-            feedback("detect", f"{what} 을(를) 카메라로 찾는 중")
+            feedback("detect", f"looking for {what} with the cameras")
             time.sleep(1.0)
             hits = self.matching_detections(cmd)
         if not hits:
-            raise CommandError(f"{what}{subject_particle(what)} 카메라에 보이지 않는다")
+            raise CommandError(f"the cameras do not see {what}")
         d = max(hits, key=lambda h: h.score)
         x, y = d.position.point.x, d.position.point.y
-        place = PLACE_KO.get(self.locations.nearest(x, y)[0], "알 수 없는 곳")
+        place = PLACE_NAME.get(self.locations.nearest(x, y)[0], "an unknown place")
         feedback("detect", f"{what} at ({x:.2f}, {y:.2f}) score {d.score:.2f} [{d.camera}]")
-        return f"{what}{subject_particle(what)} {place}에 보입니다."
+        return f"I can see {what} at {place}."
 
     def step_pick(self, step, feedback):
         if self.held is not None:
-            raise CommandError(f"이미 {TARGET_KO.get(self.held, self.held)}를 들고 있다")
+            raise CommandError(f"already holding {TARGET_NAME.get(self.held, self.held)}")
         self.arms_to("transport", feedback)
         goal = PickPlace.Goal(object=step.target, from_station=step.location.value, to_station="", arm="", phase="pick")
         self.arm_pose_name = None                        # the skill moves the arms; assume nothing afterwards
         r = self.call(self.pick, goal, 600.0, "PickPlace", self._skill_feedback(feedback))
         if r.status != GoalStatus.STATUS_SUCCEEDED or not r.result.success:
-            raise CommandError(f"집기 실패: {r.result.message}")
+            raise CommandError(f"pick failed: {r.result.message}")
         self.held = step.target
-        return f"{object_particle(TARGET_KO[step.target])} 집었습니다."
+        return f"Picked up {TARGET_NAME[step.target]}."
 
     def step_place(self, step, feedback):
         if self.held is None:
-            raise CommandError("든 것이 없다")
+            raise CommandError("nothing is held")
         goal = PickPlace.Goal(object=self.held, from_station="", to_station=step.location.value, arm="", phase="place")
         self.arm_pose_name = None
         r = self.call(self.pick, goal, 600.0, "PickPlace", self._skill_feedback(feedback))
         if r.status != GoalStatus.STATUS_SUCCEEDED or not r.result.success:
-            raise CommandError(f"놓기 실패: {r.result.message}")
+            raise CommandError(f"place failed: {r.result.message}")
         held, self.held = self.held, None
-        return f"{object_particle(TARGET_KO[held])} {PLACE_KO[step.location.value]}에 놓았습니다."
+        return f"Put {TARGET_NAME[held]} on {PLACE_NAME[step.location.value]}."
 
     @staticmethod
     def _skill_feedback(feedback):

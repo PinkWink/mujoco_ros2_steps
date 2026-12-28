@@ -88,7 +88,7 @@ function drawMap() {
 async function setupCameras() {
   const meta = await (await fetch("/api/cameras")).json();
   const names = Object.keys(meta);
-  if (!names.length) { $("cams").innerHTML = '<div class="hint">카메라 프레임 없음: camera_handler:=…frame_tap.py:DashboardPipeline 로 띄웠는지 확인</div>'; return false; }
+  if (!names.length) { $("cams").innerHTML = '<div class="hint">No camera frames: check that the simulation was started with camera_handler:=…frame_tap.py:DashboardPipeline</div>'; return false; }
   $("cams").innerHTML = "";
   names.forEach((n) => {
     const box = document.createElement("div"); box.className = "cam";
@@ -132,7 +132,7 @@ function render() {
   // Both cameras often see the same person: count per camera and take the larger number, not the sum.
   const perCam = Object.values(S.detections || {}).map((ds) => ds.filter((d) => d.label === "person"));
   const most = (f) => Math.max(0, ...perCam.map((ds) => ds.filter(f).length));
-  $("people").textContent = `${most(() => true)} 명`;
+  $("people").textContent = `${most(() => true)}`;
 
   const p = S.patrol;
   if (!p) return;
@@ -148,14 +148,14 @@ function render() {
       <td>${fmt(s.err_amcl, 3)}</td><td>${fmt(s.err_odom, 3)}</td></tr>`).join("");
   $("start").disabled = p.state !== "waiting"; $("cancel").disabled = p.state !== "running";
 
-  if (p.state !== lastState) { log(`미션 상태: ${p.state}  ${p.message}`, p.state === "done" ? "ok" : p.state === "failed" || p.state === "canceled" ? "bad" : ""); lastState = p.state; }
+  if (p.state !== lastState) { log(`Mission state: ${p.state}  ${p.message}`, p.state === "done" ? "ok" : p.state === "failed" || p.state === "canceled" ? "bad" : ""); lastState = p.state; }
   if (p.index !== lastIndex) {
     if (lastIndex !== null && lastIndex >= 0) {
       const s = p.stops[lastIndex];
       if (s && (s.status === "done" || s.status === "near"))
-        log(`도착${s.status === "near" ? " (목표 근처에서 멈춤)" : ""}: ${s.label}  ${fmt(s.time, 1)} s · AMCL 오차 ${fmt(s.err_amcl, 3)} m · odom 오차 ${fmt(s.err_odom, 3)} m`, s.status === "near" ? "warn" : "ok");
+        log(`Arrived${s.status === "near" ? " (stopped near the goal)" : ""}: ${s.label}  ${fmt(s.time, 1)} s · AMCL error ${fmt(s.err_amcl, 3)} m · odom error ${fmt(s.err_odom, 3)} m`, s.status === "near" ? "warn" : "ok");
     }
-    if (p.index >= 0) log(`출발: ${p.stops[p.index].label} 로`);
+    if (p.index >= 0) log(`Leaving for: ${p.stops[p.index].label}`);
     lastIndex = p.index;
   }
 }
@@ -163,7 +163,7 @@ function render() {
 // ---------------------------------------------------------------- wiring
 async function command(cmd) {
   const r = await fetch("/api/command", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ cmd }) });
-  log(`명령 전송: ${cmd} (${r.ok ? "ok" : "실패"})`, r.ok ? "" : "bad");
+  log(`Command sent: ${cmd} (${r.ok ? "ok" : "failed"})`, r.ok ? "" : "bad");
 }
 if ($("start")) {                  // patrol page only (lesson 09 reuses this file without the buttons)
   $("start").onclick = () => command("start");
@@ -174,13 +174,13 @@ let camsReady = false, camsTried = 0;
 const es = new EventSource("/api/stream");
 let wasDown = false;
 es.onopen = () => {
-  $("conn").textContent = "연결됨"; $("conn").className = "chip on";
+  $("conn").textContent = "Connected"; $("conn").className = "chip on";
   if (wasDown) {           // the server came back: MJPEG connections died with it, reopen them
     Object.entries(cams).forEach(([n, c]) => (c.img.src = `/camera/${n}.mjpg?t=${Date.now()}`));
     mapVersion = null; wasDown = false;
   }
 };
-es.onerror = () => { $("conn").textContent = "끊김 (재연결 중)"; $("conn").className = "chip off"; wasDown = true; };
+es.onerror = () => { $("conn").textContent = "Disconnected (reconnecting)"; $("conn").className = "chip off"; wasDown = true; };
 es.onmessage = async (e) => {
   S = JSON.parse(e.data);
   if (S.map_version && S.map_version !== mapVersion) { mapVersion = S.map_version; await loadMap(); }

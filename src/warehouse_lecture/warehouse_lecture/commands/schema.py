@@ -18,10 +18,10 @@ FIND_TARGETS = ("person",) + PARCELS
 ARM_POSES = ("ready", "hands_up", "transport", "home")
 GRIPPER = ("open", "close")
 STATIONS = ("drinks", "consult_1", "consult_2")          # where the robot can dock, pick and place
-PLACE_KO = {"home": "대기 위치", "drinks": "음료대", "consult_1": "1번 상담 테이블", "consult_2": "2번 상담 테이블", "info": "인포데스크",
-            "table_a": "테이블 A", "table_b": "테이블 B", "pharmacy": "약국", "classroom_1": "교실1", "classroom_2": "교실2",
-            "entrance": "주출입구", "pole": "원기둥 배너"}
-TARGET_KO = {"cup_pink": "분홍 컵", "cup_blue": "파란 컵", "cup_yellow": "노란 컵", "person": "사람"}
+PLACE_NAME = {"home": "the home position", "drinks": "the drinks stand", "consult_1": "consult table 1", "consult_2": "consult table 2",
+              "info": "the info desk", "table_a": "table A", "table_b": "table B", "pharmacy": "the pharmacy",
+              "classroom_1": "classroom 1", "classroom_2": "classroom 2", "entrance": "the entrance", "pole": "the banner pole"}
+TARGET_NAME = {"cup_pink": "the pink cup", "cup_blue": "the blue cup", "cup_yellow": "the yellow cup", "person": "a person"}
 
 
 class Intent(str, Enum):
@@ -52,7 +52,7 @@ class Place(str, Enum):
 
 
 class Attributes(BaseModel):
-    helmet: Optional[str] = Field(None, description='"true" 또는 "false"')
+    helmet: Optional[str] = Field(None, description='"true" or "false"')
     vest: Optional[str] = Field(None, description="orange | green | none")
 
 
@@ -60,11 +60,11 @@ class RobotCommand(BaseModel):
     """One structured command. Field names match warehouse_interfaces/RobotCommand."""
 
     intent: Intent
-    target: str = Field("", description="물체(cup_pink 등)·person·자세(ready, hands_up, transport, home)·그리퍼(open, close)")
+    target: str = Field("", description="object (cup_pink, ...), person, arm pose (ready, hands_up, transport, home) or gripper (open, close)")
     source: Place = Place.none
     destination: Place = Place.none
     attributes: Attributes = Field(default_factory=Attributes)
-    reply: str = Field("", description="사용자에게 할 한 문장 (되묻기·거부 포함)")
+    reply: str = Field("", description="one sentence for the user (also a question back or a refusal)")
 
     # --- semantic validation ------------------------------------------------
     def validate_world(self):
@@ -73,27 +73,27 @@ class RobotCommand(BaseModel):
         i = self.intent
         if i == Intent.move_object:
             if self.target not in PARCELS:
-                problems.append(f"옮길 컵이 정해지지 않았다: {self.target!r} (cup_pink/blue/yellow)")
+                problems.append(f"no cup chosen to move: {self.target!r} (cup_pink/blue/yellow)")
             if self.source == Place.none:
                 self.source = Place.drinks
             if self.destination == Place.none:
-                problems.append("어디로 옮길지 정해지지 않았다")
+                problems.append("no destination chosen for the cup")
             elif self.source.value not in STATIONS or self.destination.value not in STATIONS:
-                problems.append("컵은 음료대 · 1번 상담 테이블 · 2번 상담 테이블 사이에서만 옮길 수 있다")
+                problems.append("cups can only be moved between the drinks stand, consult table 1 and consult table 2")
             if self.source == self.destination:
-                problems.append("출발 스테이션과 도착 스테이션이 같다")
+                problems.append("the source station and the destination station are the same")
         elif i == Intent.go_to:
             if self.destination == Place.none:
-                problems.append("목적지가 없다")
+                problems.append("no destination")
         elif i == Intent.find:
             if self.target not in FIND_TARGETS:
-                problems.append(f"찾을 대상이 정해지지 않았다: {self.target!r}")
+                problems.append(f"no target chosen to find: {self.target!r}")
         elif i == Intent.arm_pose:
             if self.target not in ARM_POSES:
-                problems.append(f"모르는 팔 자세 {self.target!r} ({', '.join(ARM_POSES)})")
+                problems.append(f"unknown arm pose {self.target!r} ({', '.join(ARM_POSES)})")
         elif i == Intent.gripper:
             if self.target not in GRIPPER:
-                problems.append(f"그리퍼는 open/close 만 된다: {self.target!r}")
+                problems.append(f"the gripper only takes open/close: {self.target!r}")
         return problems
 
     def attribute_dict(self):
@@ -116,13 +116,12 @@ class RobotCommand(BaseModel):
                    attributes=Attributes(helmet=params.get("helmet"), vest=params.get("vest")), reply=params.get("reply", ""))
 
     def describe(self):
-        """Short Korean description for logs and confirmations."""
-        t = TARGET_KO.get(self.target, self.target)
+        """Short description for logs and confirmations."""
+        t = TARGET_NAME.get(self.target, self.target)
         if self.intent == Intent.move_object:
-            josa = "을" if (ord(t[-1]) - 0xAC00) % 28 else "를"            # 받침이 있으면 을 (컵을), 없으면 를
-            return f"{t}{josa} {self.source.value}에서 {self.destination.value}로 옮기기"
+            return f"Move {t} from {self.source.value} to {self.destination.value}"
         if self.intent == Intent.go_to:
-            return f"{self.destination.value}로 이동"
+            return f"Go to {self.destination.value}"
         if self.intent == Intent.find:
-            return f"{t} 찾기 {self.attribute_dict() or ''}".strip()
+            return f"Find {t} {self.attribute_dict() or ''}".strip()
         return f"{self.intent.value} {self.target}".strip()

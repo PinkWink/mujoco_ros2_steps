@@ -3,65 +3,65 @@
 # center: the middle of the place (for remembering encounters and for "where am I"), radius: how far around it still counts as that place.
 locations:
   home:
-    aliases: [대기 위치, 홈, 상담존 가운데, 처음 자리]
+    aliases: [home position, home, middle of the consult zone, start position]
     center: [5.3, -3.2]
     base_goal: [5.28, -3.22, 0.0]
     radius: 0.8
   drinks:
-    aliases: [음료대, 음료 스테이션, 컵 놓는 곳, 음료]
+    aliases: [drinks stand, drink station, drinks]
     center: [7.65, -1.60]
     base_goal: [7.65, -2.82, 1.5708]
     radius: 1.0
     station: drinks
   consult_1:
-    aliases: [상담 테이블 1, 1번 상담 테이블, 1번 테이블, 안쪽 상담 테이블]
+    aliases: [consult table 1, table 1, first consult table, back consult table]
     center: [6.28, -1.90]
     base_goal: [4.96, -1.90, 0.0]
     radius: 1.0
     station: consult_1
   consult_2:
-    aliases: [상담 테이블 2, 2번 상담 테이블, 2번 테이블, 입구 쪽 상담 테이블]
+    aliases: [consult table 2, table 2, second consult table, front consult table]
     center: [6.38, -4.43]
     base_goal: [5.06, -4.43, 0.0]
     radius: 1.0
     station: consult_2
   info:
-    aliases: [인포, 인포데스크, 안내 데스크, 안내데스크]
+    aliases: [info desk, info, information desk]
     center: [8.2, -5.5]
     base_goal: [7.43, -3.77, -1.15]   # 1.8 m from the desk, 0.76 m of room to turn (from a 0.58 m spot the robot could not get out after manual driving)
     radius: 1.5
   table_a:
-    aliases: [테이블 A, 테이블A, 펜듈럼, 펜듈럼 테이블]
+    aliases: [table A, pendulum table, pendulum]
     center: [8.7, -1.8]
     base_goal: [7.72, -2.62, 0.70]
     radius: 1.0
   table_b:
-    aliases: [테이블 B, 테이블B, 픽앤플레이스, 픽앤플레이스 테이블, PL-2M 테이블]
+    aliases: [table B, pick and place table, PL-2M table]
     center: [8.46, -0.56]
     base_goal: [6.68, -0.82, 0.15]
     radius: 1.2
   pharmacy:
-    aliases: [약국, 태전약품, 약국 실증, 약국 테이블]
+    aliases: [pharmacy, pharmacy demo, pharmacy table]
     center: [3.25, -0.95]
     base_goal: [4.68, -1.38, 2.85]
     radius: 1.2
   classroom_1:
-    aliases: [교실1, 교실 1, 핑키 스튜디오, 핑키 체험존, 교실]
+    aliases: [classroom 1, Pinky studio, Pinky experience zone, classroom]
     center: [2.7, -4.5]
     base_goal: [4.38, -4.53, 3.13]
     radius: 1.6
   classroom_2:
-    aliases: [교실2, 교실 2, 피지컬 AI 스튜디오]
+    aliases: [classroom 2, Physical AI studio]
     center: [2.5, -2.4]
     base_goal: [3.88, -2.22, -3.02]
     radius: 1.0
   entrance:
-    aliases: [입구, 주출입구, 출입구]
+    aliases: [entrance, main entrance, doorway]
     center: [6.0, -6.0]
     base_goal: [5.98, -5.53, -1.55]
     radius: 1.0
   pole:
-    aliases: [원기둥, 핑크랩 스튜디오 기둥, 배너 기둥]
+    aliases: [banner pole, pillar, PinkLAB studio pillar]
     center: [4.23, -2.77]
     base_goal: [4.88, -3.02, 2.77]
     radius: 0.8

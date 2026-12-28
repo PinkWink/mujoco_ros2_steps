@@ -47,8 +47,8 @@ class MapTransformer:
         self.missing_noted = False
 
     def to_map(self, frame, point_optical, stamp=None, timeout_s=0.0):
-        # drive · moveit 모드 (Nav2 · AMCL 없음): map 프레임이 아예 없으니 경고 없이 건너뛴다.
-        # map 이 한 번이라도 보이면 그 뒤의 실패는 아래에서 경고한다.
+        # drive / moveit modes (no Nav2, no AMCL): the map frame does not exist at all, so skip without a warning.
+        # Once map has been seen, later failures are warned about below.
         if not self.buffer._frameExists(self.target):
             if not self.missing_noted:
                 self.node.get_logger().info(

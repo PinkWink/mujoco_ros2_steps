@@ -1,7 +1,7 @@
 // PinkLAB Booth FMS front end: one SSE stream for state, small POSTs for commands.
 const $ = (id) => document.getElementById(id);
 const post = (url, body) => fetch(url, { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify(body || {}) })
-  .then((r) => r.json()).catch(() => ({ ok: false, error: "서버 연결 실패" }));
+  .then((r) => r.json()).catch(() => ({ ok: false, error: "Cannot reach the server" }));
 
 let state = null, places = [], cupColors = {}, mapMeta = null, mapImg = null, mapVersion = null;
 const canvas = $("map"), ctx = canvas.getContext("2d");
@@ -23,7 +23,7 @@ fetch("/api/static_info").then((r) => r.json()).then((d) => {
   }
 });
 
-function showError(r) { if (r && !r.ok) addLocal("시스템", r.error, "error"); }
+function showError(r) { if (r && !r.ok) addLocal("System", r.error, "error"); }
 function addLocal(who, text, kind) { const div = msgDiv({ who, text, kind, t: new Date().toTimeString().slice(0, 8) }); $("chat").appendChild(div); $("chat").scrollTop = 1e9; }
 
 // ------------------------------------------------------------------ map
@@ -87,7 +87,7 @@ function draw() {
   }
   // goal
   const g = state.nav && state.nav.goal;
-  if (g && state.nav.state === "이동 중") arrow(g[0], g[1], g[2], "#de6ba7");
+  if (g && state.nav.state === "moving") arrow(g[0], g[1], g[2], "#de6ba7");
   // cups
   for (const [name, p] of Object.entries(state.cups)) {
     const [x, y] = toPx(p[0], p[1]), c = cupColors[name] || [0.5, 0.5, 0.5];
@@ -151,8 +151,8 @@ window.addEventListener("resize", resize);
 // ------------------------------------------------------------------ state stream
 function connect() {
   const es = new EventSource("/api/stream");
-  es.onopen = () => { $("conn").textContent = "연결됨"; $("conn").classList.remove("off"); };
-  es.onerror = () => { $("conn").textContent = "끊김"; $("conn").classList.add("off"); };
+  es.onopen = () => { $("conn").textContent = "Connected"; $("conn").classList.remove("off"); };
+  es.onerror = () => { $("conn").textContent = "Disconnected"; $("conn").classList.add("off"); };
   es.onmessage = (ev) => { state = JSON.parse(ev.data); update(); };
 }
 let chatCount = 0;
@@ -160,12 +160,12 @@ function update() {
   const s = state;
   $("simt").textContent = s.sim_time;
   if (s.map_version !== mapVersion) { mapVersion = s.map_version; loadMap(); }
-  $("pose").textContent = s.pose ? `x ${s.pose[0].toFixed(2)} · y ${s.pose[1].toFixed(2)} · ${(s.pose[2] * 180 / Math.PI).toFixed(0)}°` : "AMCL 대기";
+  $("pose").textContent = s.pose ? `x ${s.pose[0].toFixed(2)} · y ${s.pose[1].toFixed(2)} · ${(s.pose[2] * 180 / Math.PI).toFixed(0)}°` : "Waiting for AMCL";
   $("speed").textContent = `${s.twist[0].toFixed(2)} m/s · ${s.twist[1].toFixed(2)} rad/s`;
   const n = s.nav;
-  $("nav").textContent = n.state + (n.label ? ` · ${n.label}` : "") + (n.state === "이동 중" && n.remaining != null ? ` · 남은 ${n.remaining} m` : "");
+  $("nav").textContent = n.state + (n.label ? ` · ${n.label}` : "") + (n.state === "moving" && n.remaining != null ? ` · ${n.remaining} m to go` : "");
   const m = s.mission;
-  $("mission").textContent = m.active ? `${m.step + 1}/${m.total} · ${m.detail}` : (s.busy ? "준비 중…" : "없음");
+  $("mission").textContent = m.active ? `${m.step + 1}/${m.total} · ${m.detail}` : (s.busy ? "Preparing…" : "None");
   $("world").textContent = s.world;
   const steps = $("steps");
   steps.innerHTML = "";
@@ -174,7 +174,7 @@ function update() {
     if (m.active) li.className = i < m.step ? "done" : i === m.step ? "now" : "";
     steps.appendChild(li);
   });
-  $("camon").checked = s.camera; $("camon").nextElementSibling.textContent = s.camera ? "켜짐" : "꺼짐"; $("camarea").hidden = !s.camera;
+  $("camon").checked = s.camera; $("camon").nextElementSibling.textContent = s.camera ? "On" : "Off"; $("camarea").hidden = !s.camera;
   if (s.camera && !$("camimg").getAttribute("src")) setCam();          // page reloaded while the camera was on
   if (s.chat.length !== chatCount) {
     const box = $("chat"); box.innerHTML = "";
@@ -185,7 +185,7 @@ function update() {
 }
 function msgDiv(c) {
   const div = document.createElement("div");
-  const cls = c.who === "사용자" ? "user" : c.who === "로봇" ? "robot" : "system";
+  const cls = c.who === "User" ? "user" : c.who === "Robot" ? "robot" : "system";
   div.className = `msg ${cls} ${c.kind || ""}`;
   const who = document.createElement("span"); who.className = "who"; who.textContent = `${c.who} · ${c.t}`;
   div.appendChild(who); div.appendChild(document.createTextNode(c.text));

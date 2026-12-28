@@ -43,14 +43,14 @@ from warehouse_interfaces.action import ExecutePlan
 
 from mobile_openarm_mujoco.model import load_world
 from warehouse_lecture.commands.plan import PlanStep, RobotPlan
-from warehouse_lecture.commands.schema import PLACE_KO, STATIONS, TARGET_KO
+from warehouse_lecture.commands.schema import PLACE_NAME, STATIONS, TARGET_NAME
 from warehouse_lecture.commands.world import HELD, UNKNOWN, WorldState
 from warehouse_lecture.memory.locations import Locations
 
 HERE = Path(__file__).parent
 FRAMES = Path(os.environ.get("ROBOTWORLD_FRAMES", "/dev/shm/robotworld_fms"))   # written by frame_tap.py
 LATCHED = QoSProfile(depth=1, durability=DurabilityPolicy.TRANSIENT_LOCAL)
-NAV_STATUS = {GoalStatus.STATUS_SUCCEEDED: "도착", GoalStatus.STATUS_ABORTED: "실패", GoalStatus.STATUS_CANCELED: "취소됨"}
+NAV_STATUS = {GoalStatus.STATUS_SUCCEEDED: "arrived", GoalStatus.STATUS_ABORTED: "failed", GoalStatus.STATUS_CANCELED: "cancelled"}
 
 
 def yaw_of(q):
@@ -65,7 +65,7 @@ class Fms(Node):
         self.lock = threading.Lock()
         self.group = ReentrantCallbackGroup()
         self.s = dict(pose=None, cov=None, twist=[0.0, 0.0], plan=[], scan=[], cups={},
-                      nav=dict(state="대기", goal=None, remaining=None),
+                      nav=dict(state="idle", goal=None, remaining=None),
                       mission=dict(active=False, step=0, total=0, action="", detail="", steps=[]),
                       busy=False, chat=[], camera=False)
         self.map_png, self.map_meta = None, None
@@ -144,7 +144,7 @@ class Fms(Node):
     def drive(self, v, w):
         """Hold-to-drive from the page: keep publishing while requests keep coming (dead-man 0.4 s)."""
         if not self.teleop_active:
-            self.cancel_all("수동 조작")
+            self.cancel_all("manual driving")
         self.teleop = (max(-0.3, min(0.3, v)), max(-0.8, min(0.8, w)), time.time())
 
     def teleop_tick(self):
@@ -161,9 +161,9 @@ class Fms(Node):
     # ------------------------------------------------------------------ Nav2
     def go_to(self, x, y, yaw, label=""):
         if self.s["busy"]:
-            raise RuntimeError("미션 실행 중에는 이동 명령을 보낼 수 없습니다 (먼저 중지)")
+            raise RuntimeError("Cannot send a move command while a mission is running (stop it first)")
         if not self.nav.wait_for_server(timeout_sec=2.0):
-            raise RuntimeError("Nav2 가 준비되지 않았습니다")
+            raise RuntimeError("Nav2 is not ready")
         self.cancel_nav()
         goal = NavigateToPose.Goal()
         goal.pose.header.frame_id = "map"
@@ -172,7 +172,7 @@ class Fms(Node):
         goal.pose.pose.orientation.z, goal.pose.pose.orientation.w = math.sin(yaw / 2), math.cos(yaw / 2)
         name = label or f"({x:.2f}, {y:.2f})"
         with self.lock:
-            self.s["nav"] = dict(state="이동 중", goal=[round(x, 2), round(y, 2), round(yaw, 2)], remaining=None, label=name)
+            self.s["nav"] = dict(state="moving", goal=[round(x, 2), round(y, 2), round(yaw, 2)], remaining=None, label=name)
 
         def on_fb(m):
             with self.lock:
@@ -182,7 +182,7 @@ class Fms(Node):
             handle = future.result()
             if not handle.accepted:
                 with self.lock:
-                    self.s["nav"]["state"] = "거부됨"
+                    self.s["nav"]["state"] = "rejected"
                 return
             self.nav_handle = handle
             handle.get_result_async().add_done_callback(on_done)
@@ -191,11 +191,11 @@ class Fms(Node):
             status = future.result().status
             self.nav_handle = None                     # finished: nothing left to cancel
             with self.lock:
-                self.s["nav"]["state"] = NAV_STATUS.get(status, f"상태 {status}")
-            self.say("시스템", f"{name}: {NAV_STATUS.get(status, status)}", "nav")
+                self.s["nav"]["state"] = NAV_STATUS.get(status, f"status {status}")
+            self.say("System", f"{name}: {NAV_STATUS.get(status, status)}", "nav")
 
         self.nav.send_goal_async(goal, feedback_callback=on_fb).add_done_callback(on_accept)
-        self.say("시스템", f"{name} 으로 이동 시작", "nav")
+        self.say("System", f"Going to {name}", "nav")
 
     def cancel_nav(self):
         if self.nav_handle is not None:
@@ -206,17 +206,17 @@ class Fms(Node):
         if self.nav_handle is not None:
             self.cancel_nav()
             with self.lock:
-                self.s["nav"]["state"] = "취소됨"
+                self.s["nav"]["state"] = "cancelled"
         if self.plan_handle is not None:
             self.plan_handle.cancel_goal_async()
             if why:
-                self.say("시스템", f"미션 중지 ({why})", "mission")
+                self.say("System", f"Mission stopped ({why})", "mission")
 
     # ------------------------------------------------------------------ missions
     def execute_plan(self, plan):
         """Send the plan to the Task Manager and wait for the result (runs in the mission worker thread)."""
         if not self.plan_client.wait_for_server(timeout_sec=3.0):
-            raise RuntimeError("Task Manager(/execute_plan)가 없습니다. ./scripts/robotworld start 로 띄웠는지 확인하세요")
+            raise RuntimeError("The Task Manager (/execute_plan) is not running. Check that you started it with ./scripts/robotworld start")
         self.cancel_nav()
         steps = [s.note or s.describe() for s in plan.steps]
         with self.lock:
@@ -229,7 +229,7 @@ class Fms(Node):
             with self.lock:
                 self.s["mission"].update(step=int(f.step), total=int(f.total), action=f.action, detail=f"{f.phase}: {f.detail}")
             if f.phase == "start":
-                self.say("로봇", f"[{f.step + 1}/{f.total}] {f.detail}", "step")
+                self.say("Robot", f"[{f.step + 1}/{f.total}] {f.detail}", "step")
 
         def on_accept(future):
             handle = future.result()
@@ -247,19 +247,19 @@ class Fms(Node):
             self.s["mission"]["active"] = False
         result = box.get("result")
         if result is None:
-            raise RuntimeError("Task Manager 가 계획을 받지 않았습니다 (다른 작업 중)")
+            raise RuntimeError("The Task Manager did not accept the plan (it is busy with another task)")
         return result
 
     def plan_for(self, cup, to):
         """Step list that carries one cup to a station, from where the robot believes the cup is."""
         if cup not in self.world_state.parcels:
-            raise ValueError(f"모르는 컵: {cup}")
+            raise ValueError(f"Unknown cup: {cup}")
         if to not in STATIONS:
-            raise ValueError(f"컵을 놓을 수 없는 곳: {to}")
+            raise ValueError(f"A cup cannot be placed there: {to}")
         source = self.world_state.where(cup)
         if source in (HELD, UNKNOWN):
-            raise ValueError(f"{TARGET_KO[cup]}의 위치를 모릅니다 ({self.world_state._ko(source)})")
-        plan = RobotPlan(summary=f"{TARGET_KO[cup]}: {PLACE_KO[source]} → {PLACE_KO[to]}",
+            raise ValueError(f"The location of {TARGET_NAME[cup]} is not known ({self.world_state._ko(source)})")
+        plan = RobotPlan(summary=f"{TARGET_NAME[cup]}: {PLACE_NAME[source]} → {PLACE_NAME[to]}",
                          steps=[PlanStep(action="pick", target=cup, location=source), PlanStep(action="place", location=to)])
         problems = plan.validate_world() or self.world_state.check(plan)      # validate_world() adds the navigate steps
         if problems:
@@ -269,17 +269,17 @@ class Fms(Node):
     def mission(self, plan):
         """One mission (runs in a worker thread; progress and the result go to the log)."""
         if not self.mission_lock.acquire(blocking=False):
-            self.say("시스템", "앞 임무를 실행 중입니다. 끝난 뒤에 다시 보내 주세요.", "warn")
+            self.say("System", "The previous mission is still running. Send it again when that one has finished.", "warn")
             return
         try:
             with self.lock:
                 self.s["busy"] = True
-            self.say("사용자", plan.summary + "\n" + plan.describe(), "user")
+            self.say("User", plan.summary + "\n" + plan.describe(), "user")
             result = self.execute_plan(plan)
             self.world_state.apply(plan, result.steps_done, result.success)   # only finished steps change the belief
-            self.say("로봇", result.spoken, "reply")
+            self.say("Robot", result.spoken, "reply")
         except Exception as error:                     # ROS / Task Manager: tell the user instead of dying
-            self.say("시스템", f"오류: {error}", "error")
+            self.say("System", f"Error: {error}", "error")
         finally:
             with self.lock:
                 self.s["busy"] = False
@@ -301,7 +301,7 @@ class Fms(Node):
     def places(self):
         out = []
         for key, loc in self.locations.locations.items():
-            out.append(dict(key=key, label=PLACE_KO.get(key, (loc.get("aliases") or [key])[0]), center=loc["center"],
+            out.append(dict(key=key, label=PLACE_NAME.get(key, (loc.get("aliases") or [key])[0]), center=loc["center"],
                             goal=loc["base_goal"], station=bool(loc.get("station"))))
         return out
 
@@ -337,8 +337,8 @@ def make_app(fms):
 
     @app.get("/api/static_info")
     def static_info():
-        return jsonify(places=fms.places(), cups={n: TARGET_KO.get(n, n) for n in fms.cup_names},
-                       stations={k: PLACE_KO[k] for k in STATIONS},
+        return jsonify(places=fms.places(), cups={n: TARGET_NAME.get(n, n) for n in fms.cup_names},
+                       stations={k: PLACE_NAME[k] for k in STATIONS},
                        cup_colors={o["name"]: o["rgba"][:3] for o in fms.world["objects"]})
 
     @app.get("/api/map")
@@ -364,20 +364,20 @@ def make_app(fms):
             if "place" in d:
                 key = fms.locations.resolve(d["place"])
                 if key is None:
-                    return fail(f"모르는 장소: {d['place']}")
+                    return fail(f"Unknown place: {d['place']}")
                 x, y, yaw = fms.locations.goal(key)
-                fms.go_to(x, y, yaw, PLACE_KO.get(key, key))
+                fms.go_to(x, y, yaw, PLACE_NAME.get(key, key))
             else:
                 fms.go_to(float(d["x"]), float(d["y"]), float(d.get("yaw", 0.0)))
         except (KeyError, ValueError) as error:
-            return fail(f"x, y, yaw 또는 place 가 필요합니다 ({error})")
+            return fail(f"x, y, yaw or place is required ({error})")
         except RuntimeError as error:
             return fail(error, 409)
         return ok()
 
     @app.post("/api/stop")
     def stop():
-        fms.cancel_all("정지 버튼")
+        fms.cancel_all("stop button")
         fms.teleop = (0.0, 0.0, 0.0)
         fms.cmd_vel.publish(Twist())
         return ok()

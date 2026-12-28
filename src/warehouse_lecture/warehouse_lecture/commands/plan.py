@@ -14,7 +14,7 @@ from pydantic import BaseModel, Field
 from warehouse_interfaces.action import ExecutePlan
 from warehouse_interfaces.msg import PlanStep as PlanStepMsg
 
-from .schema import ARM_POSES, FIND_TARGETS, GRIPPER, PARCELS, PLACE_KO, STATIONS, TARGET_KO, Place
+from .schema import ARM_POSES, FIND_TARGETS, GRIPPER, PARCELS, PLACE_NAME, STATIONS, TARGET_NAME, Place
 
 
 class StepAction(str, Enum):
@@ -31,24 +31,24 @@ class StepAction(str, Enum):
 class PlanStep(BaseModel):
     action: StepAction
     target: str = Field("", description="pick/detect: cup_pink|cup_blue|cup_yellow|person. arm_pose: ready|hands_up|transport|home. gripper: open|close")
-    location: Place = Field(Place.none, description="navigate: 목적지. pick: 컵이 있는 곳(음료대·상담 테이블). place: 놓을 곳")
-    note: str = Field("", description="이 단계를 한국어 한 구절로 (예: 음료대로 이동)")
+    location: Place = Field(Place.none, description="navigate: the destination. pick: where the cup is (drinks stand or a consult table). place: where to put it")
+    note: str = Field("", description="this step as one short phrase (e.g. Go to the drinks stand)")
 
     def describe(self):
-        t = TARGET_KO.get(self.target, self.target)
-        p = PLACE_KO.get(self.location.value, self.location.value)
+        t = TARGET_NAME.get(self.target, self.target)
+        p = PLACE_NAME.get(self.location.value, self.location.value)
         if self.action == StepAction.navigate:
-            return f"{p}로 이동"
+            return f"Go to {p}"
         if self.action == StepAction.detect:
-            return f"{t} 확인"
+            return f"Look for {t}"
         if self.action == StepAction.pick:
-            return f"{p}에서 {t} 집기"
+            return f"Pick up {t} at {p}"
         if self.action == StepAction.place:
-            return f"{p}에 놓기"
+            return f"Put it down at {p}"
         if self.action == StepAction.report:
-            return "주변 상황 보고"
+            return "Report the surroundings"
         if self.action == StepAction.answer:
-            return "답변"
+            return "Answer"
         return f"{self.action.value} {self.target}".strip()
 
     def to_msg(self):
@@ -62,9 +62,9 @@ class PlanStep(BaseModel):
 class RobotPlan(BaseModel):
     """A summary, the ordered steps, and one sentence for the user."""
 
-    summary: str = Field("", description="계획 전체를 한국어 한 문장으로")
-    steps: List[PlanStep] = Field(default_factory=list, description="실행 순서대로. 되묻기·거부·단순 답변이면 비운다")
-    reply: str = Field("", description="사용자에게 할 한 문장 (무엇을 할지, 또는 되묻기·거부·답)")
+    summary: str = Field("", description="the whole plan in one sentence")
+    steps: List[PlanStep] = Field(default_factory=list, description="in execution order. Leave empty for a question back, a refusal or a plain answer")
+    reply: str = Field("", description="one sentence for the user (what will be done, or a question back, a refusal or an answer)")
 
     # --- semantic validation ------------------------------------------------
     def validate_world(self):
@@ -72,59 +72,59 @@ class RobotPlan(BaseModel):
         problems = []
         if not self.steps:
             if not self.reply:
-                problems.append("단계도 답변도 없다")
+                problems.append("no steps and no reply")
             return problems
         fixed, held, here = [], None, None
         for step in self.steps:
             a = step.action
             if a == StepAction.navigate:
                 if step.location == Place.none:
-                    problems.append("이동 단계에 목적지가 없다")
+                    problems.append("a navigate step has no destination")
                 here = step.location
             elif a == StepAction.detect:
                 if step.target not in FIND_TARGETS:
-                    problems.append(f"확인할 대상이 정해지지 않았다: {step.target!r}")
+                    problems.append(f"no target chosen to detect: {step.target!r}")
             elif a == StepAction.pick:
                 if step.target not in PARCELS:
-                    problems.append(f"집을 컵이 정해지지 않았다: {step.target!r} (cup_pink/blue/yellow)")
+                    problems.append(f"no cup chosen to pick: {step.target!r} (cup_pink/blue/yellow)")
                 if step.location == Place.none:
                     step.location = here if (here and here.value in STATIONS) else Place.drinks
                 if step.location.value not in STATIONS:
-                    problems.append(f"컵은 음료대·상담 테이블에서만 집을 수 있다: {step.location.value}")
+                    problems.append(f"cups can only be picked at the drinks stand or a consult table: {step.location.value}")
                 if held is not None:
-                    problems.append(f"이미 {TARGET_KO.get(held, held)}를 들고 있는데 또 집으려 한다")
+                    problems.append(f"already holding {TARGET_NAME.get(held, held)} but the plan picks again")
                 if here != step.location:
-                    fixed.append(PlanStep(action=StepAction.navigate, location=step.location, note=f"{PLACE_KO.get(step.location.value, step.location.value)}로 이동 (자동 추가)"))
+                    fixed.append(PlanStep(action=StepAction.navigate, location=step.location, note=f"Go to {PLACE_NAME.get(step.location.value, step.location.value)} (added automatically)"))
                     here = step.location
                 held = step.target
             elif a == StepAction.place:
                 if step.location == Place.none:
                     step.location = here if (here and here.value in STATIONS) else Place.none
                 if step.location == Place.none:
-                    problems.append("어디에 놓을지 정해지지 않았다")
+                    problems.append("no place chosen to put the cup down")
                 elif step.location.value not in STATIONS:
-                    problems.append(f"컵은 음료대·상담 테이블에만 놓을 수 있다: {step.location.value}")
+                    problems.append(f"cups can only be placed on the drinks stand or a consult table: {step.location.value}")
                 if held is None:
-                    problems.append("든 것이 없는데 놓으려 한다 (pick 단계가 먼저 필요)")
+                    problems.append("nothing is held but the plan places (a pick step is needed first)")
                 if not step.target and held:
                     step.target = held
                 if here != step.location:
-                    fixed.append(PlanStep(action=StepAction.navigate, location=step.location, note=f"{PLACE_KO.get(step.location.value, step.location.value)}로 이동 (자동 추가)"))
+                    fixed.append(PlanStep(action=StepAction.navigate, location=step.location, note=f"Go to {PLACE_NAME.get(step.location.value, step.location.value)} (added automatically)"))
                     here = step.location
                 held = None
             elif a == StepAction.arm_pose:
                 if step.target not in ARM_POSES:
-                    problems.append(f"모르는 팔 자세 {step.target!r} ({', '.join(ARM_POSES)})")
+                    problems.append(f"unknown arm pose {step.target!r} ({', '.join(ARM_POSES)})")
                 if held is not None:
-                    problems.append("컵을 든 채로 팔 자세를 바꾸면 떨어뜨린다")
+                    problems.append("changing the arm pose while holding a cup would drop it")
             elif a == StepAction.gripper:
                 if step.target not in GRIPPER:
-                    problems.append(f"그리퍼는 open/close 만 된다: {step.target!r}")
+                    problems.append(f"the gripper only takes open/close: {step.target!r}")
                 if held is not None and step.target == "open":
-                    problems.append("컵을 든 채로 그리퍼를 열면 떨어뜨린다")
+                    problems.append("opening the gripper while holding a cup would drop it")
             fixed.append(step)
         if held is not None:
-            problems.append(f"계획이 {TARGET_KO.get(held, held)}를 든 채로 끝난다 (place 단계가 없다)")
+            problems.append(f"the plan ends still holding {TARGET_NAME.get(held, held)} (no place step)")
         self.steps = fixed
         return problems
 
@@ -140,7 +140,7 @@ class RobotPlan(BaseModel):
         return cls(summary=goal.summary, steps=[PlanStep.from_msg(s) for s in goal.steps], reply="")
 
     def describe(self):
-        """Numbered Korean step list for confirmations and logs."""
+        """Numbered step list for confirmations and logs."""
         return "\n".join(f"{i + 1}. {s.note or s.describe()}" for i, s in enumerate(self.steps))
 
     def needs_confirmation(self):
