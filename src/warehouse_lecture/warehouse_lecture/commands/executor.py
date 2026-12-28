@@ -1,10 +1,10 @@
-"""ExecuteCommand action server: RobotCommand -> Nav2 / PickPlace / MoveIt / gripper (M4 example 03, promoted).
+"""ExecuteCommand action server: RobotCommand -> Nav2 / PickPlace / MoveIt / gripper.
 
     ros2 run warehouse_lecture command_executor           (needs the simulator with moveit; camera detector for find/report)
-    ros2 action send_goal /execute_command warehouse_interfaces/action/ExecuteCommand "{command: {intent: go_to, destination: rack_c}}"
+    ros2 action send_goal /execute_command warehouse_interfaces/action/ExecuteCommand "{command: {intent: go_to, destination: info}}"
 
 State machine per intent (feedback phase/detail):
-  move_object  arms->transport, PickPlace(object colour, source, destination)
+  move_object  arms->transport, PickPlace(object, source, destination)
   go_to        arms->transport (interlock: the base ignores /cmd_vel unless both arms are in a driving pose), Nav2 to base_goal
   find         check /vision/detections; else patrol locations.patrol waypoints until a matching detection appears
   report       world state from detections + pose -> one sentence

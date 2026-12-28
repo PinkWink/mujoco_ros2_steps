@@ -120,3 +120,27 @@ again, and after a failure the cup is not put down.
 | 160 – 169 | `step_place`: PickPlace with `phase="place"` for the cup in `held`; `held` is cleared only after success |
 | 171 – 180 | pass the feedback of the skill on, once per new text |
 | 183 – 195 | `main`: a multi-threaded executor, because `execute_plan` blocks while callbacks must keep running |
+
+`src/warehouse_lecture/warehouse_lecture/commands/executor.py` (394 lines), the parent class.
+It is a node of its own too: the action server `/execute_command` takes one command
+(`intent`, `target`, `destination`). The Task Manager calls the same `__init__`, so it serves
+both `/execute_command` and `/execute_plan`.
+
+### Episode 33-3: the action server (lines 1 – 132)
+
+| Lines | What |
+|---|---|
+| 1 – 15 | the action, an example goal, and the eight intents; one command at a time, except `stop` |
+| 18 – 46 | imports (action client and action server together); `CommandError`, the one exception for everything that does not work |
+| 49 – 57 | action clients: Nav2, the PickPlace skill, MoveIt, both grippers; a `/cmd_vel` publisher for stopping |
+| 58 – 70 | the last detections, TF, the locations, the SRDF; `arm_pose_name`, the lock `busy`, `active` and `cancel_flag`; the action server |
+| 73 – 81 | `on_goal`: `stop` is always accepted, other goals only while the lock is free; `on_cancel` only sets the flag |
+| 83 – 95 | `execute`: `stop` runs `stop_everything` without the lock; other commands take the lock |
+| 97 – 109 | `feedback()` publishes, logs and raises on cancel; the command is checked and `do_<intent>` is called |
+| 110 – 120 | `CommandError` becomes `Failed: <reason>`; canceled or aborted; `finally` releases the lock |
+| 122 – 131 | `stop_everything`: set the flag, cancel the goal of the action being called, publish zero on `/cmd_vel` three times |
+
+- The interlock in line 8 (the base takes `/cmd_vel` only while both arms are in a driving pose) is a
+  rule of the simulator bridge of this course (`mobile_openarm_mujoco`), not a function of a real robot.
+- `stop` cancels action goals. Tested: `stop` sent 6 s after `go_to entrance`; `stop` succeeded and the
+  driving command ended as aborted with the message `cancelled`. A stop while an arm moves was not tested.
