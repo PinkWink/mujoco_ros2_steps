@@ -161,8 +161,8 @@ both `/execute_command` and `/execute_plan`.
 
 - `arm_pose_name` is only the name of the pose commanded last; the joints are not read again. After the
   PickPlace skill has moved the arms the Task Manager clears it (task_manager.py, lines 153 and 164).
-- The retry and the fallback point of `drive_to` were written for a world where people walk onto the goal.
-  The booth of this course has no moving people (`worlds/actors.yaml` is empty), so they were not seen at work here.
+- The retry and the fallback point of `drive_to` are for people who walk onto the goal. A default start has
+  no moving people (`worlds/actors.yaml` is empty; episode 22 added a walking person), so they were not seen at work here.
 - Tested: `stop` sent while driving. The log showed `the goal is blocked, retrying after 5 s` and only then
   `go_to failed: cancelled`: the goal was cancelled at once, but the command ended 5 s later.
   A mission also failed once with `Nav2 timed out`; the cause was not found.
