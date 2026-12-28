@@ -53,3 +53,30 @@ In the video the two differ by 9 cm in y. Nav2 reports success by its own estima
 driving and too much for picking a cup from a table: docking with markers (episode 29) closes that gap.
 
 Stop the launch with Ctrl+C in terminal 1.
+
+## 4. Reading the settings (episodes 21-1 to 21-3)
+
+| Episode | File | Lines | What |
+|---|---|---|---|
+| 21-1 | `src/mobile_openarm_navigation/config/nav2.yaml` | 1 – 126 | `amcl`, `bt_navigator`, `controller_server` (RotationShim + DWB, the critics) |
+| 21-2 | `nav2.yaml` | 127 – 266 | `local_costmap`, `global_costmap`, `planner_server`, smoother, behaviors, map server |
+| 21-3 | `src/mobile_openarm_navigation/launch/navigation.launch.py` | 1 – 116 | which nodes start in which mode, the lifecycle manager |
+
+Things worth remembering:
+
+- AMCL is a particle filter (500 … 2000 particles, 90 of the 360 beams). Its initial pose in the yaml is
+  replaced by the launch file with the pose the robot starts at.
+- Arrived means within 8 cm and 0.15 rad of the goal (`goal_checker`). The check is stateful: once the
+  position is inside, only the heading is checked while the robot turns.
+- The controller is two plugins: RotationShim turns on the spot until the robot faces along the path,
+  then DWB samples 15 × 30 velocities, simulates each for 1.7 s and scores them with seven critics.
+- A parameter with a name that does not match anything is ignored without an error (see the comment
+  above `ObstacleFootprint.scale`).
+- The local costmap is a 5 × 5 m window in `odom` that moves with the robot; the global one covers the
+  map in `map`. Obstacles are marked and cleared from `/scan` and inflated by 0.55 m around a
+  0.76 × 0.64 m footprint. The costmap knows only what the lidar sees at 0.24 m: not a table top, not an
+  arm that is stretched out.
+- `parameters=[yaml, {...}]`: the dictionary after the file overrides values of the file
+  (`initial_pose`, `yaml_filename`, the behavior tree).
+- Nav2 nodes are lifecycle nodes. The lifecycle manager configures and activates them in order; that is
+  the half minute at the start.
