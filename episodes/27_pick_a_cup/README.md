@@ -74,3 +74,20 @@ The cup left the world objects and is attached to the hand: what episode 26 show
 with a real cup.
 
 Leave everything running for episode 28.
+
+## 4. Reading the code (episode 27-1)
+
+| Episode | File | Lines | What |
+|---|---|---|---|
+| 27-1 | `src/warehouse_skills/warehouse_skills/locate.py` | 114 | where an object is, seen from the robot |
+
+- Both locators return the same thing: `(dx, dy, dz)` in `base_footprint` (forward, left, height). The
+  skill does not care where the numbers come from, so the source can be exchanged.
+- `RobotPose.relative` turns a point of the world into robot coordinates: subtract the position of the
+  robot, then rotate back by its heading.
+- `TruthLocator` uses `/ground_truth` and `/warehouse/object_poses`: what the simulator knows. This is
+  what episodes 27 and 28 run with (`locate:=truth`, the default).
+- `VisionLocator` takes the detections of the camera (episode 31 on). They arrive in map coordinates
+  that were made with the AMCL transform, so they are brought back to the robot with the same
+  transform: the localization error cancels and only the camera error is left. It waits for a picture
+  taken after the call, so that a picture from before docking is not used.
