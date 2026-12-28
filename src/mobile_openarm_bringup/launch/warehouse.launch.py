@@ -350,7 +350,7 @@ def generate_launch_description():
             DeclareLaunchArgument(
                 "spawn",
                 default_value="",
-                description="Robot start pose: a locations.yaml name (pick_table, place_table, rack_c, ...) or X,Y,YAW; empty = world origin. Also sets the AMCL initial pose",
+                description="Robot start pose: a locations.yaml name (drinks, consult_1, home, ...) or X,Y,YAW; empty = the spawn of the world file. Also sets the AMCL initial pose",
             ),
             OpaqueFunction(function=setup),
         ]
