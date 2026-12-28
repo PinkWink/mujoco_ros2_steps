@@ -72,3 +72,20 @@ real robot it is the other way round: odometry drifts further and further, AMCL 
 centimetres.
 
 Stop the launch with Ctrl+C in terminal 1.
+
+## 5. Reading the code (episode 22-1)
+
+| Episode | File | Lines | What |
+|---|---|---|---|
+| 22-1 | `src/warehouse_skills/warehouse_skills/nav_client.py` | 1 – 117 | `NavClient`: calling Nav2 from code, `go_to` |
+
+Lines 118 – 340 of the file (reading markers, docking) come in episodes 29-2 and 29-3.
+
+- `NavClient` is not a node. It takes a node and creates an action client for `/navigate_to_pose`, a
+  publisher for `/cmd_vel` and two subscriptions on it, all in one `ReentrantCallbackGroup`: `go_to`
+  blocks, so the answers have to come in on other threads (a `MultiThreadedExecutor`).
+- `go_to(x, y, yaw)` sends the goal and waits until Nav2 is done. Only when Nav2 gives up
+  (`Nav2 finished with status 6`, ABORTED) the same goal is sent once more; a rejected goal, a timeout
+  (180 s) and a cancel raise at once. Sending the same pose twice is harmless.
+- The heading goes into the goal as a quaternion with only `z = sin(yaw / 2)` and `w = cos(yaw / 2)`.
+- Every failure is a `SkillError` (`moveit_client.py`), so the caller has one thing to catch.
