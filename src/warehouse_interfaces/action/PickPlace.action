@@ -1,5 +1,5 @@
 # Transport skill: pick object at from_station and place it at to_station
-string object            # a name (parcel_1) or a colour (red|blue|yellow)
+string object            # a name (cup_pink) or a colour (pink|blue|yellow)
 string from_station      # a station name of locations.yaml
 string to_station
 string arm               # left | right | empty = automatic
