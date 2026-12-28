@@ -45,7 +45,8 @@ class DockOnly(Node):
 
     @staticmethod
     def line(source, ahead, left, heading, note=""):
-        print(f"   {source:7s} edge {ahead:.3f} m ahead, base {left:+.3f} m left of the axis, heading {math.degrees(heading):+.1f} deg{note}", flush=True)
+        turn = "" if source == "docked" else f", heading {math.degrees(heading):+.1f} deg"
+        print(f"   {source:7s} edge {ahead:.3f} m ahead, base {left:+.3f} m left of the axis{turn}{note}", flush=True)
 
     def truth(self):
         """The same three numbers from the simulator: distance to the table edge, offset from the station axis, heading error."""
@@ -71,7 +72,7 @@ class DockOnly(Node):
                 print(f"      {text}", flush=True)
 
         dx, residual = self.nav.dock(self.offsets, target, 0.0, report)
-        print(f"docked: plane {dx:.3f} m ahead, {residual:+.3f} m off the axis (by the camera and odometry)", flush=True)
+        self.line("docked", dx, -residual, 0.0, "   (last camera fix + odometry; heading not measured)")
 
 
 def main():
