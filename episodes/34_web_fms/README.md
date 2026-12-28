@@ -104,3 +104,20 @@ Flask serves the page and that state. The browser never talks to ROS.
   `plan_for` makes no plan for such a cup. The pose of the arm after that stop was not checked.
 - The ledger is written from the result of the Task Manager; the cup is not looked at again.
 - The camera switch is a file in a folder that the server and the simulator share on one PC.
+
+### Episode 34-3: Flask routes and main (lines 300 – 451)
+
+| Lines | What |
+|---|---|
+| 301 – 314 | `places` (the named places for the page) and `snapshot` (a copy of the state plus sim time, map version and the ledger as one line) |
+| 317 – 328 | `make_app`: the Flask app, the answers `ok` / `fail`, `/` serves the page |
+| 330 – 336 | `GET /api/stream`: one snapshot every 0.2 s as Server-Sent Events |
+| 338 – 352 | `GET /api/static_info`, `/api/map` (size and origin), `/api/map.png` |
+| 354 – 376 | `POST /api/drive`; `POST /api/goal` with a place name (aliases work) or `x, y, yaw`; 400 for missing values, 409 when `go_to` refuses |
+| 378 – 393 | `POST /api/stop`; `POST /api/mission`: make the plan, start one thread for the mission, answer with the step list |
+| 395 – 421 | `POST /api/camera`, `GET /api/cameras`, `GET /camera/<name>.mjpg` (one JPEG whenever the file changes) |
+| 426 – 447 | `main`: ROS spins in a background thread (four threads), Flask runs in front and gets Ctrl+C |
+
+- This is the development server that comes with Flask (the warning in the terminal says so) and there
+  is no login. It is made for a classroom, not for the open network.
+- A goal by alias (`{"place": "info desk"}`) was tested; the 409 answer during a mission was only read in the code.
