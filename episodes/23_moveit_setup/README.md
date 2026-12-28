@@ -85,3 +85,29 @@ MoveIt both_arms/transport: status=4, error_code=1
 in episode 24-1.
 
 Stop the launch with Ctrl+C in terminal 1.
+
+## 5. Reading the SRDF (episodes 23-1 and 23-2)
+
+| Episode | File | Lines | What |
+|---|---|---|---|
+| 23-1 | `src/mobile_openarm_moveit_config/config/mobile_openarm.srdf` | 1 – 102 | groups, named poses, end effectors |
+| 23-2 | `mobile_openarm.srdf` | 103 – 255 | collision pairs left out, `virtual_joint`, `both_arms`, two more poses |
+
+- A `group` bundles joints into the unit MoveIt plans for: `left_arm` and `right_arm` have seven joints,
+  a gripper group has one (the second finger is a mimic joint and listed as `passive_joint`).
+- A `group_state` is a named pose of one group: `home` (all 0), `hands_up` (joint 4 = 2),
+  `transport` (joint 4 = 1.2, the driving pose), `ready` (joint 4 = 1.65) and `carry` (the cup stays
+  upright and the hand is inside the Nav2 footprint). The right arm has the same names with its own
+  values; for `carry` the signs are mirrored.
+- `disable_collisions` names a pair of links that the collision check skips, 110 lines in all.
+  `Adjacent` pairs are neighbours at a joint: they always touch, so without the line every pose would
+  count as a collision. `Rigid assembly` pairs are parts that are fixed to each other (base, casters,
+  lidar, mount, the first link of each arm): 13 links, 78 pairs.
+- What is not in the list matters more: arm against arm, arm against the column, arm against the base.
+  MoveIt checks those, so it does not return a path that touches the robot itself.
+- `virtual_joint` (planar, `odom` to `base_footprint`) says how the whole robot sits in the world;
+  `both_arms` is a group made of the two arm groups.
+- The arm part of the file comes from the OpenArm bimanual MoveIt configuration (see `UPSTREAM.md`);
+  the pairs of the mobile base were added for this robot. For a new robot the MoveIt Setup Assistant
+  proposes such a list. Leaving out a pair that can really collide makes MoveIt return colliding paths
+  without a word.
