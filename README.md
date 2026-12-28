@@ -51,6 +51,7 @@ Each episode has a guide in `episodes/`. Guides are added as the videos are made
 | 23. MoveIt: the parts (and 23-1, 23-2: the SRDF) | [episodes/23_moveit_setup](episodes/23_moveit_setup/README.md) |
 | 24. Moving to a goal pose (and 24-1, 24-2: code) | [episodes/24_pose_goal](episodes/24_pose_goal/README.md) |
 | 25. Straight paths and the gripper (and 25-1: code) | [episodes/25_cartesian_and_gripper](episodes/25_cartesian_and_gripper/README.md) |
+| 26. The planning scene | [episodes/26_planning_scene](episodes/26_planning_scene/README.md) |
 
 ## Folders
 
