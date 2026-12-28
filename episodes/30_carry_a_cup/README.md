@@ -143,3 +143,15 @@ From 30-3:
   out.
 - Whether the pick or the place succeeded is checked with the cup position the simulator knows (lifted
   more than 2 cm; within 8 cm of the slot and on the table). A real robot needs a sensor for that.
+
+From 30-4:
+
+- Every `./scripts/robotworld start | drive | slam | nav | moveit` runs the same launch file,
+  `warehouse.launch.py`.
+- Settings come in three layers: a launch argument beats `sim_config.yaml` (in the workspace root),
+  which beats the defaults of the profile. The file is read again at every start, so a change needs no
+  build.
+- `profile: low` is the easy way for a slower PC: the robot is drawn as simple shapes, camera images
+  have no shadows and RViz redraws 10 times a second.
+- A wrong value stops the launch with a message that names the setting, the values it may have and the
+  file.
