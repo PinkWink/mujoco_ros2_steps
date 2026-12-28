@@ -155,3 +155,16 @@ From 30-4:
   have no shadows and RViz redraws 10 times a second.
 - A wrong value stops the launch with a message that names the setting, the values it may have and the
   file.
+
+From 30-5:
+
+- `setup` first takes a lock file (`~/.cache/mobile_openarm/run.lock`): a second simulator would
+  publish on the same topics, so a second start ends with `already running`.
+- The simulator is an ordinary process, `python -m mobile_openarm_mujoco.bridge ...`, started with the
+  Python of the virtual environment because that is where `mujoco` is installed. One URDF file,
+  expanded from xacro at every start, is shared by the simulator, `robot_state_publisher` and MoveIt.
+- When the simulator exits, the whole launch shuts down.
+- On top of it, by mode and arguments: `navigation.launch.py` (unless `drive`), `moveit.launch.py`
+  (when `moveit:=true`), and with both the PickPlace server and the Task Manager.
+- The launch file does not wait for anything. Every node waits for what it needs itself
+  (`NavClient.ready`, `MoveItClient.ready`, the lifecycle manager).
