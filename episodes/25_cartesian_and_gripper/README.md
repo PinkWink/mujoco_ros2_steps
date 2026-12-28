@@ -76,3 +76,24 @@ python lessons/05_moveit/ee_control.py named both transport
 Down, close, up: these three are the skeleton of picking something up.
 
 Stop the launch with Ctrl+C in terminal 1.
+
+## 6. Reading the code (episode 25-1)
+
+| Episode | File | Lines | What |
+|---|---|---|---|
+| 25-1 | `src/warehouse_skills/warehouse_skills/moveit_client.py` | 142 – 300 | moving: joints, straight lines, gripper, attach |
+
+- `move_joints` is the base of every motion: a `MoveGroup` goal with one `JointConstraint` per joint,
+  ± 0.001 rad (ten times tighter than `joint_goal.py`, because 0.01 rad per joint is several
+  millimetres at the hand). `move_named` and `move_pose` only find the angles and call it.
+- When MoveIt answers `CONTROL_FAILED` the goal is sent once more after 1.5 s: the bridge refuses arm
+  trajectories while the base is still moving.
+- A straight line is planned (`plan_cartesian`) and executed (`move_cartesian`, through
+  `/execute_trajectory`) in two steps, so the code knows whether a line is possible before anything
+  moves.
+- `move_pose_then_cartesian` uses that: for every IK solution of the pose it plans the line from there
+  and takes a solution from which the line (and what follows: lifting, retreating) goes through. This is
+  what picking and placing are built on (episodes 27 and 28).
+- `attach` tells MoveIt about the object in the hand: a box fixed to the hand link, with `touch_links`
+  for the hand and the fingers that may touch it. From then on plans keep the object away from
+  everything else too. `detach` removes it after placing.
