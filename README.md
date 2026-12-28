@@ -44,6 +44,7 @@ Each episode has a guide in `episodes/`. Guides are added as the videos are made
 | 16. From the design data to the booth (and 16-1 to 16-5: code) | [episodes/16_booth_world](episodes/16_booth_world/README.md) |
 | 17. Wall graphics and people (and 17-1 to 17-4: code) | [episodes/17_wall_graphics_and_people](episodes/17_wall_graphics_and_people/README.md) |
 | 18. Teleop and odometry | [episodes/18_teleop_and_odometry](episodes/18_teleop_and_odometry/README.md) |
+| 19. Lidar | [episodes/19_lidar](episodes/19_lidar/README.md) |
 
 ## Folders
 
