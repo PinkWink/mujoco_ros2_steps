@@ -87,3 +87,27 @@ As in episodes 27 and 28, the position of the cup, the choice of a free slot and
 at the end use what the simulator knows. Episode 31 starts replacing that with a camera.
 
 Stop the launch with Ctrl+C in terminal 1.
+
+## 4. Reading the code (episodes 30-1 to 30-6)
+
+| Episode | File | Lines | What |
+|---|---|---|---|
+| 30-1 | `src/warehouse_skills/warehouse_skills/pick_place_server.py` | 1 – 159 | places and objects: names, which arm, where to stand, where to put |
+| 30-2 | `pick_place_server.py` | 160 – 293 | drive and dock, grasp, place |
+| 30-3 | `pick_place_server.py` | 294 – 473 | one action from start to end, recovering from a failure |
+| 30-4 | `src/mobile_openarm_bringup/launch/warehouse.launch.py` | 1 – 105 | reading the settings |
+| 30-5 | `warehouse.launch.py` | 106 – 252 | which nodes start, in which order |
+| 30-6 | `warehouse.launch.py` | 253 – 357 | where the robot starts, all launch arguments |
+
+From 30-1:
+
+- The server owns one `MoveItClient`, one `NavClient` and two locators, and takes one goal at a time
+  (a second one is rejected while it works).
+- Every table has its own frame: the origin is the middle of the edge the robot faces, x points into
+  the table, y to the left of the robot. So the same code works for a table in any direction.
+- An object can be named (`cup_pink`) or given by its colour (`pink`); a place by its name or an alias
+  of `locations.yaml`.
+- The arm is the one on the side of the object. The robot docks on the middle line unless the object
+  is more than 25 cm off it. The slot is the first free one on the side of the arm.
+- Which arm and which slot are decided from the object positions the simulator knows, also when
+  `locate` is set to `vision`.
