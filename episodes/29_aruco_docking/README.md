@@ -81,3 +81,23 @@ python lessons/06_pick_place/dock_only.py drinks
 `--back` drives 0.75 m backwards, out of the dock.
 
 Stop the launch with Ctrl+C in terminal 1.
+
+## 5. Reading the code (episodes 29-1 to 29-3)
+
+| Episode | File | Lines | What |
+|---|---|---|---|
+| 29-1 | `src/warehouse_lecture/warehouse_lecture/vision/aruco.py` | 118 | from the picture to marker poses in `base_footprint` |
+| 29-2 | `src/warehouse_skills/warehouse_skills/nav_client.py` | 118 – 225 | measuring where the table is from the markers |
+| 29-3 | `nav_client.py` | 226 – 340 | `dock`, and moving by odometry |
+
+From 29-1:
+
+- `detect` finds the four corners and the id of every marker (`detectMarkers`). The size of a marker is
+  known, so `solvePnP` can say where the camera must be for the square to look like that: the position
+  (`tvec`) and the orientation of the marker in the camera frame.
+- `base_from_optical` is the fixed mounting of the camera on the robot; with it the pose goes from the
+  camera frame to `base_footprint`. Nothing the simulator knows about the markers is used.
+- The detector runs inside the simulator process (no image topics) in three steps: `prepare` takes what
+  belongs to the moment of the picture, `process` computes in a worker thread, `publish` sends
+  `/vision/markers` with the time the picture was taken as its stamp, so that the receiver can look up
+  where the robot was at that time.
