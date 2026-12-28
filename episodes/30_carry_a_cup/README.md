@@ -127,3 +127,19 @@ From 30-2:
   on the table.
 - Every step has a second way when the first fails: a shorter approach, lifting only and letting the
   planner find the rest.
+
+From 30-3:
+
+- `do_pick` and `do_place` are the two halves; `execute` joins them, or runs one alone when the goal
+  says `phase: pick` or `phase: place` (the server remembers what it holds).
+- After docking the arm is chosen once more from where the cup really is relative to the robot, because
+  docking leaves a few centimetres to the side.
+- The hand is pulled to the carry point on a straight line, so that its orientation, and the cup, stay
+  as they are. The arm ends exactly in the carry pose: the bridge only drives while the arms are in a
+  driving pose.
+- Every phase reports through `feedback`, which also checks for a cancel request.
+- After a failure `recover` opens the gripper, detaches the cup in the planning scene, pulls the hand
+  back and folds the arm, so that the next goal does not start in collision or with an arm stretched
+  out.
+- Whether the pick or the place succeeded is checked with the cup position the simulator knows (lifted
+  more than 2 cm; within 8 cm of the slot and on the table). A real robot needs a sensor for that.
