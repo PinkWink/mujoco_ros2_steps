@@ -169,3 +169,34 @@ both `/execute_command` and `/execute_plan`.
 - Nothing in this course publishes the labels `person` or `cup_...` (the cup finder of episode 31 publishes
   `parcel_<colour>` in `base_footprint`), so the people and cups of `world_state` stay empty.
   `report` answered `I am at the home position. People seen: 0.`
+
+### Episode 33-5: one function per intent (lines 297 – 394)
+
+| Lines | What |
+|---|---|
+| 298 – 314 | `do_move_object`: arms to `transport`, then the PickPlace skill with `phase="all"` (900 s); the source is `drinks` when none is given |
+| 316 – 318 | `do_go_to`: `navigate`, then `Arrived at ...` |
+| 320 – 351 | `do_find`: look at the detections; else drive the patrol waypoints and cancel the drive as soon as the target is seen |
+| 353 – 360 | `do_report` and `do_answer`: the sentence of `narrate`; `answer` returns the reply carried by the command when there is one |
+| 362 – 375 | `do_arm_pose` (`arms_to`) and `do_gripper` (0.044 open, 0.012 closed, left then right, 15 s each) |
+| 378 – 394 | `main`: a multi-threaded executor with six threads (the launch file of this course starts `task_manager`, which has the same `main`) |
+
+Sent one by one to `/execute_command` in a headless test:
+
+| Command | Answer |
+|---|---|
+| `go_to` info, home | `Arrived at the info desk.`, `Arrived at the home position.` |
+| `go_to` without a destination | `Failed: no destination` |
+| `arm_pose` hands_up | `Moved the arms to the hands_up pose.` |
+| `arm_pose` wave | `Failed: unknown arm pose 'wave' (ready, hands_up, transport, home)` |
+| `gripper` close, open | `Closed the grippers.`, `Opened the grippers.` |
+| `report`, `answer` at home | `I am at the home position. People seen: 0.` |
+| `move_object` cup_yellow to consult_2 | `Moved the yellow cup to consult table 2.` |
+| `report` after that | `I am at an unknown place. People seen: 0.` |
+| `find` person, cup_yellow | `Failed: could not find ... on the patrol route` |
+
+- `find` cannot succeed in this course: `worlds/locations.yaml` has no patrol waypoints, and nothing publishes
+  a matching label. The robot does not move; lines 330 – 346 never ran here.
+- Line 311 writes down `transport` after the skill has finished; the joints are not read.
+- `gripper` close failed once with `left gripper rejected the goal` (after `go_to`, `arm_pose`, `go_to`);
+  it did not happen again in a fresh start and the cause was not found.
