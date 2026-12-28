@@ -168,3 +168,27 @@ From 30-5:
   (when `moveit:=true`), and with both the PickPlace server and the Task Manager.
 - The launch file does not wait for anything. Every node waits for what it needs itself
   (`NavClient.ready`, `MoveItClient.ready`, the lifecycle manager).
+
+From 30-6:
+
+- `spawn:=` takes nothing (the start pose of the world file), `X,Y,YAW`, or the name of a place in
+  `locations.yaml` (its `base_goal`). The same pose is given to AMCL as its initial pose.
+- The launch file (and `scripts/env.sh`) keep ROS traffic on this PC. The two yellow `[WARN] ... 
+  ROS_LOCALHOST_ONLY is deprecated ...` lines every command prints come from setting the old and the
+  new variables together; they are harmless.
+- The arguments and their defaults:
+
+| Argument | Default | Meaning |
+|---|---|---|
+| `mode` | `nav` | `drive`, `slam` or `nav` |
+| `map` | the booth map of the package | the map for `nav` |
+| `moveit` | `true` | start MoveIt (and its RViz) |
+| `config` | empty | another settings file instead of `sim_config.yaml` |
+| `profile`, `viewer`, `rviz`, `viewer_shadows`, `viewer_meshes`, `camera_shadows`, `rviz_fps` | empty | empty follows `sim_config.yaml` and the profile |
+| `camera_handler` | `fms/frame_tap.py:FmsPipeline` | what processes camera pictures in the simulator; `none` turns the cameras off |
+| `camera_fps`, `camera_names`, `camera_size` | empty | empty follows the settings |
+| `camera_depth`, `camera_segmentation` | `true` | also render depth and per-pixel body ids |
+| `actors` | empty | a file with people; `none` removes people and props |
+| `skills` | `true` | start the PickPlace server |
+| `locate` | `truth` | where object positions come from: `truth` (simulator) or `vision` (camera) |
+| `spawn` | empty | where the robot starts |
