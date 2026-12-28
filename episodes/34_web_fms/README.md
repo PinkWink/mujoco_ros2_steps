@@ -62,3 +62,26 @@ Open `http://localhost:8080` in a browser on the same PC.
   (a rule of the simulator of this course); the arms are in one after a start and after a finished mission.
 
 Stop with Ctrl+C in terminal 2, then in terminal 1.
+
+## Reading the code
+
+`fms/server.py` (451 lines). One process: a ROS node in a background thread keeps the newest state,
+Flask serves the page and that state. The browser never talks to ROS.
+
+### Episode 34-1: state and manual driving (lines 1 – 160)
+
+| Lines | What |
+|---|---|
+| 1 – 15 | how to run it, the five functions, one process |
+| 17 – 48 | imports: Flask; the ROS messages and the two actions (NavigateToPose, ExecutePlan); `load_world` of the simulator package |
+| 50 – 57 | the folder of the camera pictures, the latched QoS, words for the Nav2 result |
+| 60 – 93 | `Fms`: the state dictionary `s`, six subscriptions, two action clients, a 0.1 s timer, the cup ledger and the mission lock |
+| 96 – 109 | `put` (update under the lock); pose and standard deviation from AMCL, speed from odometry, every third point of the path |
+| 111 – 121 | `on_scan`: lidar ranges to points in `map` (every third ray, closer than 8 m) |
+| 123 – 135 | `on_map`: the occupancy grid as a grey PNG with size and origin; `on_cups` |
+| 138 – 141 | `say`: one line of the log, at most 200 |
+| 144 – 159 | `drive` and `teleop_tick`: publish the speed while requests keep coming (dead-man 0.4 s), then one zero command |
+
+- The names and colours of the cups come from the world definition of the simulator (`load_world`), and
+  their positions on the map from `/warehouse/object_poses`, the true poses the simulator publishes.
+- `--host 0.0.0.0` lets every PC on the network move the robot; use it only on a network you trust.

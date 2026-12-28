@@ -59,7 +59,7 @@ Each episode has a guide in `episodes/`. Guides are added as the videos are made
 | 31. Advanced 1: finding the cups with the depth camera (and 31-1: code) | [episodes/31_find_cups](episodes/31_find_cups/README.md) |
 | 32. Advanced 2: picking with the position the camera found (and 32-1: code) | [episodes/32_pick_by_camera](episodes/32_pick_by_camera/README.md) |
 | 33. Task Manager (and 33-1 to 33-5: code) | [episodes/33_task_manager](episodes/33_task_manager/README.md) |
-| 34. Web FMS | [episodes/34_web_fms](episodes/34_web_fms/README.md) |
+| 34. Web FMS (and 34-1 to 34-3: code) | [episodes/34_web_fms](episodes/34_web_fms/README.md) |
 
 ## Folders
 
