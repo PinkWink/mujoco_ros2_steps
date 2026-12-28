@@ -114,3 +114,17 @@ From 29-2:
 - `wait_markers` accepts only pictures taken after the robot stopped. If the markers are not in view it
   turns left and right to look for them, and when it sees them it stops and measures again standing
   still.
+
+From 29-3:
+
+- `dock` drives while both markers are in view: forward in proportion to the distance left
+  (0.03 … 0.10 m/s), turning by how far it is off the middle line (divided by the distance, so stronger
+  when close) plus how far it is from parallel.
+- Only fixes with both markers count. One marker alone gives a direction that can be 20 degrees off at
+  this picture size; a fix whose sideways value jumps by more than 8 cm is taken as a wrongly found
+  corner and its sideways value is not used.
+- From 0.80 m on the rest is the blind segment: turn to be parallel, then drive
+  `last distance - driven since that picture - target` straight, measured with odometry at 0.06 m/s.
+- `dock` returns the sideways rest instead of hiding it; the arm uses it.
+- `turn` and `drive` measure with wheel odometry. Their time limits are in simulation time: with a
+  wall-clock limit a slow simulator cut a 90 degree turn short.
