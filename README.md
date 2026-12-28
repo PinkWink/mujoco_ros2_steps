@@ -48,6 +48,7 @@ Each episode has a guide in `episodes/`. Guides are added as the videos are made
 | 20. SLAM: a map of the booth (and 20-1: settings) | [episodes/20_slam](episodes/20_slam/README.md) |
 | 21. Nav2: to the goal by itself (and 21-1 to 21-3: settings) | [episodes/21_nav2](episodes/21_nav2/README.md) |
 | 22. Avoiding obstacles, and a round of the booth (and 22-1: code) | [episodes/22_avoid_and_patrol](episodes/22_avoid_and_patrol/README.md) |
+| 23. MoveIt: the parts | [episodes/23_moveit_setup](episodes/23_moveit_setup/README.md) |
 
 ## Folders
 
