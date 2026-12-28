@@ -90,3 +90,21 @@ uses other labels (`parcel_<colour>`). The step is used here only to show what a
   episode 30.
 
 Stop the launch with Ctrl+C in terminal 1.
+
+## Reading the code
+
+`src/warehouse_lecture/warehouse_lecture/commands/task_manager.py` (199 lines).
+
+### Episode 33-1: `execute_plan` (lines 1 – 104)
+
+| Lines | What |
+|---|---|
+| 1 – 15 | the roles (plan, Task Manager, Nav2 / MoveIt) and the kinds of steps |
+| 30 – 39 | `TaskManager(CommandExecutor)`: adds `held` (the name of the cup picked last) and the action server `/execute_plan`, which rejects a goal while another one runs |
+| 42 – 52 | take the lock `busy`, or answer "busy" |
+| 53 – 73 | check the plan again, then run step after step; `feedback()` publishes the step number and raises when a cancel was requested |
+| 74 – 92 | on failure or cancel: `failed_step`, the sentence in `spoken`, "Still holding ..." when a cup is held; `finally` releases the lock |
+| 94 – 103 | `summarize`: the sentence of the place / report steps first, then detections, then arrivals; at most the last two |
+
+`held` is only what the Task Manager remembers after a successful pick step; the hand is not checked
+again, and after a failure the cup is not put down.
