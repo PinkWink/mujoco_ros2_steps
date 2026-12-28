@@ -111,3 +111,19 @@ From 30-1:
   is more than 25 cm off it. The slot is the first free one on the side of the arm.
 - Which arm and which slot are decided from the object positions the simulator knows, also when
   `locate` is set to `vision`.
+
+From 30-2:
+
+- `navigate_and_dock`: Nav2 to the pre-dock pose, then the markers. A sideways error above 5 cm is
+  removed with a side-step (turn, drive, turn back) before docking, because docking itself hardly
+  reduces it; above 10 cm the skill gives up. It returns where the robot stands in the frame of the
+  table, including the sideways rest.
+- `grasp`: the hand goes to a point behind the cup and then straight to it. The arm configuration is
+  chosen so that the straight path also continues through what comes after: lift, pull back, the carry
+  point. So the cup stays upright all the way. Then the gripper closes; a finger that stops between
+  16 and 28 mm holds the cup, anything else is a miss.
+- `place`: the height is table top + 4 mm + half the cup + 2 cm. Behind and above the slot, over it,
+  straight down, open, detach, pull back. A failed pull-back is not a failed place: the cup is already
+  on the table.
+- Every step has a second way when the first fails: a shorter approach, lifting only and letting the
+  planner find the rest.
