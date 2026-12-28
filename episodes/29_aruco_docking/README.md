@@ -1,0 +1,83 @@
+# Episode 29. ArUco docking
+
+In episodes 27 and 28 the robot moved up to the table before it used an arm. That last step is docking.
+Where Nav2 stops is too far away and not exact enough for an arm, so the table itself becomes the
+reference: two markers on its front, seen by the camera of the robot.
+
+Needs the workspace of episode 8. `source scripts/env.sh` in both terminals.
+
+## 1. Start and drive to the stand
+
+Terminal 1:
+
+```bash
+cd ~/mujoco_ros2_steps
+git pull
+./scripts/robotworld start rviz:=false
+```
+
+Terminal 2:
+
+```bash
+./scripts/robotworld goal 7.65 -2.82 1.5708
+```
+
+Nav2 reports success within 8 cm and 0.15 rad of the goal (episode 21-1). The arm needs the robot
+0.43 m in front of the table, good to a centimetre or two. At 1 m a heading error of 0.15 rad alone is
+15 cm sideways.
+
+## 2. The markers
+
+The front of the drinks stand carries two ArUco markers (ids 0 and 1, 15 cm squares). The robot knows
+their size; from how large and how skewed a square looks in the picture it gets the distance and the
+direction. With two markers the direction of the table comes from the line between them, which is much
+steadier than the normal of one marker.
+
+To see what the robot sees, click into the MuJoCo viewer and press `]` eight times: the eighth camera
+is `base_camera`. `Esc` goes back to the free camera.
+
+The picture is rendered by MuJoCo: no blur, no noise, no lens distortion. A real camera is harder.
+
+## 3. Dock
+
+```bash
+python lessons/06_pick_place/dock_only.py drinks
+```
+
+```
+before
+   truth   edge 1.066 m ahead, base +0.053 m left of the axis, heading +1.8 deg
+   camera  edge 1.063 m ahead, base +0.098 m left of the axis, heading -0.5 deg   (markers [0, 1])
+docking: stop 0.43 m in front of the marker plane
+      visual dock: along=1.063 side=-0.098 lateral=-0.098 turn=+0.5deg
+      ...
+      blind segment +0.292 m (last fix along=0.786, side=-0.047, driven since fix 0.064)
+   docked  edge 0.430 m ahead, base +0.047 m left of the axis   (last camera fix + odometry; heading not measured)
+after
+   truth   edge 0.431 m ahead, base +0.045 m left of the axis, heading +1.3 deg
+```
+
+- `truth` lines use the pose only the simulator knows. They are there to check the result; the docking
+  does not use them.
+- `camera` is the same three numbers from the two markers. The distance is good to millimetres; the
+  sideways value at 1 m, from a small picture, can be several centimetres off and settles as the robot
+  comes closer.
+- `visual dock`: the robot drives slowly (at most 0.10 m/s) and corrects its heading from every new fix.
+- `blind segment`: closer than 0.80 m the markers leave the picture. The rest is driven straight,
+  measured with odometry from the last fix.
+- The result: the distance is right to a millimetre or so. The few centimetres to the side are not
+  removed, but known (`docked` against `truth`), and handed to the arm: that is the `dy` of the slot in
+  episode 28.
+
+Your numbers will differ from run to run; the sideways rest is usually 2 to 5 cm.
+
+## 4. Once more
+
+```bash
+python lessons/06_pick_place/dock_only.py drinks --back
+python lessons/06_pick_place/dock_only.py drinks
+```
+
+`--back` drives 0.75 m backwards, out of the dock.
+
+Stop the launch with Ctrl+C in terminal 1.

@@ -54,6 +54,7 @@ Each episode has a guide in `episodes/`. Guides are added as the videos are made
 | 26. The planning scene (and 26-1: code) | [episodes/26_planning_scene](episodes/26_planning_scene/README.md) |
 | 27. Picking a cup (and 27-1: code) | [episodes/27_pick_a_cup](episodes/27_pick_a_cup/README.md) |
 | 28. Placing a cup | [episodes/28_place_a_cup](episodes/28_place_a_cup/README.md) |
+| 29. ArUco docking | [episodes/29_aruco_docking](episodes/29_aruco_docking/README.md) |
 
 ## Folders
 
