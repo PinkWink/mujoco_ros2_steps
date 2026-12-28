@@ -55,6 +55,7 @@ Each episode has a guide in `episodes/`. Guides are added as the videos are made
 | 27. Picking a cup (and 27-1: code) | [episodes/27_pick_a_cup](episodes/27_pick_a_cup/README.md) |
 | 28. Placing a cup | [episodes/28_place_a_cup](episodes/28_place_a_cup/README.md) |
 | 29. ArUco docking (and 29-1 to 29-3: code) | [episodes/29_aruco_docking](episodes/29_aruco_docking/README.md) |
+| 30. Carrying a cup across the booth | [episodes/30_carry_a_cup](episodes/30_carry_a_cup/README.md) |
 
 ## Folders
 
