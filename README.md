@@ -52,6 +52,8 @@ Each episode has a guide in `episodes/`. Guides are added as the videos are made
 | 24. Moving to a goal pose (and 24-1, 24-2: code) | [episodes/24_pose_goal](episodes/24_pose_goal/README.md) |
 | 25. Straight paths and the gripper (and 25-1: code) | [episodes/25_cartesian_and_gripper](episodes/25_cartesian_and_gripper/README.md) |
 | 26. The planning scene (and 26-1: code) | [episodes/26_planning_scene](episodes/26_planning_scene/README.md) |
+| 27. Picking a cup | [episodes/27_pick_a_cup](episodes/27_pick_a_cup/README.md) |
+| 28. Placing a cup | [episodes/28_place_a_cup](episodes/28_place_a_cup/README.md) |
 
 ## Folders
 
