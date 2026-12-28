@@ -5,9 +5,9 @@ Publishes the mission as JSON on /patrol/status (std_msgs/String, latched) so th
 ("start" | "cancel"). At every stop it compares where the robot really is (/ground_truth) with
 what AMCL and odom believe.
 
-    ./scripts/robotworld nav moveit:=false                        # 터미널 1 (패키지 지도 maps/booth: 장소 좌표가 world 기준)
-    python lessons/04_navigation/patrol.py                        # 터미널 2: 바로 출발
-    python lessons/04_navigation/patrol.py --wait                 # 대시보드의 [순찰 시작] 버튼을 기다린다
+    ./scripts/robotworld nav moveit:=false                        # terminal 1 (the package map maps/booth: places are in world coordinates)
+    python lessons/04_navigation/patrol.py                        # terminal 2: start at once
+    python lessons/04_navigation/patrol.py --wait                 # wait for the start button of the dashboard
     python lessons/04_navigation/patrol.py --route info,home --loops 2
 """
 import argparse
@@ -54,7 +54,7 @@ class Patrol(Node):
         stops = [n for _ in range(loops) for n in route]
         self.stops = [dict(name=n, label=places[n].get("aliases", [n])[0], goal=[float(v) for v in places[n]["base_goal"]],
                            status="pending", time=None, err_amcl=None, err_odom=None) for n in stops]
-        self.state, self.index, self.message = "waiting", -1, "시작 명령을 기다리는 중"
+        self.state, self.index, self.message = "waiting", -1, "waiting for the start command"
         self.started = self.leg_started = None
         self.feedback = {}
         self.truth = self.amcl = self.odom = None
@@ -170,24 +170,24 @@ class Patrol(Node):
         for i, stop in enumerate(self.stops):
             self.index, self.leg_started, self.feedback = i, self.now(), {}
             stop["status"] = "active"
-            self.message = f"{stop['label']}({stop['name']}) 로 이동 중"
+            self.message = f"going to {stop['name']}"
             self.publish()
             status = self.go(stop)
             stop["time"] = round(self.now() - self.leg_started, 1)
             if status == GoalStatus.STATUS_CANCELED:
-                stop["status"], self.state, self.message = "canceled", "canceled", "취소됨"
+                stop["status"], self.state, self.message = "canceled", "canceled", "canceled"
                 break
             if status not in (GoalStatus.STATUS_SUCCEEDED, NEAR):
-                stop["status"], self.state, self.message = "failed", "failed", f"{stop['name']} 도착 실패 (status {status})"
+                stop["status"], self.state, self.message = "failed", "failed", f"could not reach {stop['name']} (status {status})"
                 break
             self.spin_for(1.0)                                   # let AMCL settle at the stop
             stop["err_amcl"], stop["err_odom"] = self.errors()
             stop["status"] = "done" if status == GoalStatus.STATUS_SUCCEEDED else "near"
             print(f"  {i + 1}/{len(self.stops)} {stop['name']:<13} {stop['time']:5.1f} s   "
-                  f"AMCL 오차 {stop['err_amcl']:.3f} m   odom 오차 {stop['err_odom']:.3f} m"
-                  + ("   (목표 근처에서 멈춤 → 도착 처리)" if status == NEAR else ""), flush=True)
+                  f"AMCL error {stop['err_amcl']:.3f} m   odom error {stop['err_odom']:.3f} m"
+                  + ("   (stopped next to the goal: counted as arrived)" if status == NEAR else ""), flush=True)
         else:
-            self.state, self.message = "done", f"순찰 완료: {len(self.stops)} 곳, {self.now() - self.started:.0f} s"
+            self.state, self.message = "done", f"patrol done: {len(self.stops)} places, {self.now() - self.started:.0f} s"
         self.index, self.leg_started = -1, None
         self.publish()
         print(f"patrol: {self.state} ({self.message})", flush=True)

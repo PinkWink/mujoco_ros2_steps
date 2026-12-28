@@ -1,6 +1,6 @@
-# 부스 안의 이름 있는 장소 (map 좌표 = MuJoCo world, m). 임무의 "어디로" 와 Nav2 목표를 잇는 사전.
-# base_goal: [x, y, yaw] 로봇이 서는 자리 (회전 여유 0.58 m 이상을 확인한 자리). station: 도킹해서 집기/놓기 하는 곳.
-# center: 그 장소의 중심 (조우 기억 · "여기가 어디" 판단용), radius: 그 장소로 부르는 반경.
+# Named places in the booth (map coordinates = MuJoCo world, m): the dictionary between "where to" of a task and a Nav2 goal.
+# base_goal: [x, y, yaw] where the robot stands (checked for at least 0.58 m of room to turn). station: a place to dock at for picking / placing.
+# center: the middle of the place (for remembering encounters and for "where am I"), radius: how far around it still counts as that place.
 locations:
   home:
     aliases: [대기 위치, 홈, 상담존 가운데, 처음 자리]
@@ -28,7 +28,7 @@ locations:
   info:
     aliases: [인포, 인포데스크, 안내 데스크, 안내데스크]
     center: [8.2, -5.5]
-    base_goal: [7.43, -3.77, -1.15]   # 데스크에서 1.8 m, 회전 여유 0.76 m (0.58 m 자리는 수동 조작 뒤 빠져나오지 못했다)
+    base_goal: [7.43, -3.77, -1.15]   # 1.8 m from the desk, 0.76 m of room to turn (from a 0.58 m spot the robot could not get out after manual driving)
     radius: 1.5
   table_a:
     aliases: [테이블 A, 테이블A, 펜듈럼, 펜듈럼 테이블]
