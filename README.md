@@ -46,6 +46,7 @@ Each episode has a guide in `episodes/`. Guides are added as the videos are made
 | 18. Teleop and odometry | [episodes/18_teleop_and_odometry](episodes/18_teleop_and_odometry/README.md) |
 | 19. Lidar | [episodes/19_lidar](episodes/19_lidar/README.md) |
 | 20. SLAM: a map of the booth (and 20-1: settings) | [episodes/20_slam](episodes/20_slam/README.md) |
+| 21. Nav2: to the goal by itself | [episodes/21_nav2](episodes/21_nav2/README.md) |
 
 ## Folders
 
