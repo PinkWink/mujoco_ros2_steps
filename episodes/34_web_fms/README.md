@@ -85,3 +85,22 @@ Flask serves the page and that state. The browser never talks to ROS.
 - The names and colours of the cups come from the world definition of the simulator (`load_world`), and
   their positions on the map from `/warehouse/object_poses`, the true poses the simulator publishes.
 - `--host 0.0.0.0` lets every PC on the network move the robot; use it only on a network you trust.
+
+### Episode 34-2: go, cancel, missions, camera (lines 161 – 299)
+
+| Lines | What |
+|---|---|
+| 162 – 198 | `go_to`: refused while a mission runs; cancels the goal before; sends a Nav2 goal and returns at once, callbacks write `moving`, the distance left and `arrived` / `failed` / `cancelled` |
+| 200 – 213 | `cancel_nav`; `cancel_all` (the Stop button and manual driving): the Nav2 goal and the goal of the mission |
+| 216 – 251 | `execute_plan`: send the plan to the Task Manager and wait (in the thread of the mission); feedback becomes the step in the status and one log line per step |
+| 253 – 267 | `plan_for`: pick where the ledger says the cup is, place at the chosen table; `validate_world` adds the drives, `world_state.check` compares with the ledger |
+| 269 – 287 | `mission`: one at a time; afterwards the ledger is updated by the number of finished steps and the sentence of the Task Manager goes to the log |
+| 289 – 298 | `set_camera`: create or remove the file `enabled` in the frame folder |
+
+- `go_to` sends a Nav2 goal only; it does not move the arms (see the interlock note above).
+- Tested without a window: Stop during the first drive of a mission ended the mission within 1 s
+  (`Cancelled.`, speed 0, ledger unchanged). Stop while the arm moved to the cup ended it after 12 s
+  (`Cancelled after step 1.`), and the ledger then says `the pink cup: unknown (needs checking)`;
+  `plan_for` makes no plan for such a cup. The pose of the arm after that stop was not checked.
+- The ledger is written from the result of the Task Manager; the cup is not looked at again.
+- The camera switch is a file in a folder that the server and the simulator share on one PC.
