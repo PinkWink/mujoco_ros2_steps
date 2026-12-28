@@ -108,3 +108,15 @@ Stop the launch with Ctrl+C in terminal 1.
 
 `held` is only what the Task Manager remembers after a successful pick step; the hand is not checked
 again, and after a failure the cup is not put down.
+
+### Episode 33-2: the step functions (lines 105 – 199)
+
+| Lines | What |
+|---|---|
+| 106 – 121 | `run_step`: navigate, detect, pick and place go to the functions below; other actions use `do_<action>` of the parent class |
+| 123 – 129 | `step_navigate`: with empty hands the arms fold to `transport` first; while a cup is held only the base drives |
+| 131 – 146 | `step_detect`: wait up to 10 s for a detection with the label of the target (always fails in this course, see above; lines 142 – 146 are never reached here) |
+| 148 – 158 | `step_pick`: PickPlace with `phase="pick"`; on success `held` gets the name of the cup |
+| 160 – 169 | `step_place`: PickPlace with `phase="place"` for the cup in `held`; `held` is cleared only after success |
+| 171 – 180 | pass the feedback of the skill on, once per new text |
+| 183 – 195 | `main`: a multi-threaded executor, because `execute_plan` blocks while callbacks must keep running |
