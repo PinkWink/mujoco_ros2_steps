@@ -101,3 +101,16 @@ From 29-1:
   belongs to the moment of the picture, `process` computes in a worker thread, `publish` sends
   `/vision/markers` with the time the picture was taken as its stamp, so that the receiver can look up
   where the robot was at that time.
+
+From 29-2:
+
+- A marker value is used only when it is fresh in two ways: the message arrived a short while ago, and
+  the picture was taken after a given time. On a loaded PC a picture can arrive seconds after it was
+  taken and still show the robot while it was turning.
+- `geometry` turns one or two marker positions into three numbers: `along` (distance to the marker
+  plane), `side` (how far the robot is off the middle line of the table) and `turn` (how far to turn to
+  be parallel to that line). With two markers the direction of the table edge is the line from one to
+  the other; the point halfway is where the middle line meets the plane.
+- `wait_markers` accepts only pictures taken after the robot stopped. If the markers are not in view it
+  turns left and right to look for them, and when it sees them it stops and measures again standing
+  still.
