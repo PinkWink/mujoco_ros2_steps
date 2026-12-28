@@ -83,3 +83,22 @@ python lessons/05_moveit/ee_control.py named both transport
 ```
 
 Stop the launch with Ctrl+C in terminal 1.
+
+## 5. Reading the code (episodes 24-1 and 24-2)
+
+| Episode | File | Lines | What |
+|---|---|---|---|
+| 24-1 | `src/mobile_openarm_moveit_config/launch/moveit.launch.py` | 57 | how MoveIt is started |
+| 24-1 | `src/mobile_openarm_moveit_config/mobile_openarm_moveit_config/joint_goal.py` | 88 | the smallest MoveIt client (`./scripts/robotworld arm`) |
+| 24-2 | `src/warehouse_skills/warehouse_skills/moveit_client.py` | 1 – 141 | poses and IK |
+
+From 24-1:
+
+- MoveIt has no configuration files of its own at run time: `config.py` reads the URDF, the SRDF and
+  the yaml files into one dictionary and `move_group` (and RViz) get it as ROS parameters.
+- A client sends a `MoveGroup` goal to `/move_action`: the group name, limits for planning (8 s, 5
+  attempts, 30 % speed) and the goal as constraints. A joint goal is one `JointConstraint` per joint
+  (the value, ± 0.01 rad).
+- `both` puts the constraints of both arms into one goal for the group `both_arms`; that is why
+  `both_arms` needs no named poses of its own.
+- Success needs two things: the action status 4 (SUCCEEDED) and MoveIt's `error_code` 1 (SUCCESS).
