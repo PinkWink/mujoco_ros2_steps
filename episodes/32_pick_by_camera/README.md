@@ -79,3 +79,23 @@ The colour and depth pictures are rendered by MuJoCo and the depth is ideal. Wit
 the numbers of this episode get worse.
 
 Stop the launch with Ctrl+C in terminal 1.
+
+## Reading the code (episode 32-1)
+
+No new file: the episode follows one word, `locate:=vision`, through four files read before.
+
+| Where | Lines | What happens |
+|---|---|---|
+| `mobile_openarm_bringup/launch/warehouse.launch.py` | 346 – 349, 223 – 231 | the argument `locate` becomes a parameter of the PickPlace server |
+| `warehouse_skills/pick_place_server.py` | 56, 63 – 67, 149 – 158 | both locators exist; `locate_object` asks the one the parameter names |
+| `warehouse_lecture/vision/cup_finder.py` | 118 – 129 | the cup finder publishes label and position on `/vision/detections` |
+| `warehouse_skills/locate.py` | 63 – 114 | `VisionLocator` waits for a picture taken after the question and returns three numbers |
+| `warehouse_skills/pick_place_server.py` | 314 – 321, 203 – 209 | `do_pick` asks once after docking and hands the answer to `grasp` |
+
+Both locators answer in the same form, `(dx, dy, dz)` in `base_footprint`, so not one line of the
+grasping code changes.
+
+What is not exchanged: choosing the arm (`object_offset`), choosing a free slot (`free_slot_offset`)
+and checking the result call `self.truth` directly, and the planning scene is filled by `scene.py`.
+Doing those with a camera too would need all cups to be watched all the time and the occlusion of
+section 3 to be solved; this course stops before that.
