@@ -12,7 +12,23 @@ positions of the other cups are, again, what the simulator knows.
 
 ## 2. Place
 
+If the launch of episode 27 was stopped in between, get back to that state first: start it again and
+pick the cup (`source scripts/env.sh` in both terminals).
+
+Terminal 1:
+
+```bash
+cd ~/mujoco_ros2_steps
+./scripts/robotworld start spawn:=drinks rviz:=false
+```
+
 Terminal 2:
+
+```bash
+python lessons/06_pick_place/pick_then_place.py pink --only pick
+```
+
+Now the place step. Terminal 2:
 
 ```bash
 python lessons/06_pick_place/pick_then_place.py pink --only place

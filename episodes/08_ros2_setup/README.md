@@ -6,6 +6,21 @@ terminal.
 Needs Ubuntu 24.04 and ROS 2 Jazzy (`ros-jazzy-desktop`), installed by the official guide:
 https://docs.ros.org/en/jazzy/Installation/Ubuntu-Install-Debs.html
 
+The commands of that guide, as they were used for this course (the video does not show them):
+
+```bash
+sudo apt update
+sudo apt install -y software-properties-common curl
+sudo add-apt-repository -y universe
+V=$(curl -s https://api.github.com/repos/ros-infrastructure/ros-apt-source/releases/latest | grep -F tag_name | cut -d\" -f4)
+curl -sL -o /tmp/ros2-apt-source.deb "https://github.com/ros-infrastructure/ros-apt-source/releases/download/${V}/ros2-apt-source_${V}.$(. /etc/os-release && echo $UBUNTU_CODENAME)_all.deb"
+sudo dpkg -i /tmp/ros2-apt-source.deb
+sudo apt update
+sudo apt install -y ros-jazzy-desktop ros-dev-tools
+```
+
+The last line downloads a lot and takes several minutes. If the official page has changed, follow the page.
+
 ```bash
 ls /opt/ros                     # jazzy
 cd ~/mujoco_ros2_steps          # the clone of episode 3 (or: git clone https://github.com/PinkWink/mujoco_ros2_steps)

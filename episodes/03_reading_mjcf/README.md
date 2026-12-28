@@ -8,6 +8,7 @@ Needs the virtual environment of episode 2 (`source ~/mujoco_venv/bin/activate`)
 ## 1. Get the files
 
 ```bash
+source ~/mujoco_venv/bin/activate
 cd ~
 git clone https://github.com/PinkWink/mujoco_ros2_steps.git
 cp -r mujoco_ros2_steps/lessons/01_mujoco_ros2 arm
