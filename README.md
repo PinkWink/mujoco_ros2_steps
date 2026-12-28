@@ -45,7 +45,7 @@ Each episode has a guide in `episodes/`. Guides are added as the videos are made
 | 17. Wall graphics and people (and 17-1 to 17-4: code) | [episodes/17_wall_graphics_and_people](episodes/17_wall_graphics_and_people/README.md) |
 | 18. Teleop and odometry | [episodes/18_teleop_and_odometry](episodes/18_teleop_and_odometry/README.md) |
 | 19. Lidar | [episodes/19_lidar](episodes/19_lidar/README.md) |
-| 20. SLAM: a map of the booth | [episodes/20_slam](episodes/20_slam/README.md) |
+| 20. SLAM: a map of the booth (and 20-1: settings) | [episodes/20_slam](episodes/20_slam/README.md) |
 
 ## Folders
 

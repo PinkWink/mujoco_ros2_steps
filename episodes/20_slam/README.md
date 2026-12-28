@@ -65,3 +65,16 @@ the robot's place in `map` is right again. Odometry is left as it is, and a corr
 of it: `map → odom → base_footprint`.
 
 Stop the launch with Ctrl+C in terminal 1.
+
+## 5. Reading the settings: slam.yaml (episode 20-1)
+
+`src/mobile_openarm_navigation/config/slam.yaml`, 32 lines.
+
+| Lines | What |
+|---|---|
+| 1 – 14 | the frame of a ROS 2 parameter file, the Ceres solver, `mode: mapping`, the frame names (`odom`, `map`, `base_footprint`) and the scan topic |
+| 15 – 24 | cell size (`resolution` 0.05 m), lidar range, when a scan is added (after 5 cm or 0.05 rad), how often the transform (50 Hz) and the map picture (1 s) are published |
+| 25 – 32 | scan matching, loop closing, when a cell counts as occupied |
+
+Where to look first: if the map is twisted, the frame names and `use_scan_matching`; if it is coarse,
+`resolution`.
