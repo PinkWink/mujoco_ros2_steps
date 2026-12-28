@@ -101,3 +101,21 @@ python lessons/05_moveit/ee_control.py named both transport
 ```
 
 Stop the launch with Ctrl+C in terminal 1.
+
+## 6. Reading the code (episode 26-1)
+
+| Episode | File | Lines | What |
+|---|---|---|---|
+| 26-1 | `src/mobile_openarm_moveit_config/mobile_openarm_moveit_config/scene.py` | 144 | the node that fills the planning scene |
+
+- Every 0.5 s the node sends the obstacles to MoveIt through `/apply_planning_scene`: the furniture and
+  the floor from the world file, the cups from the poses the simulator publishes.
+- MoveIt believes the robot is where odometry says, in the `odom` frame. When odometry has drifted, an
+  obstacle at its true place would be at the wrong distance from the robot. So every obstacle is moved
+  with the same transform that takes the true pose of the robot to its odometry pose
+  (`angle`, `dx`, `dy`): seen from the robot, the obstacles are then where they really are.
+- An object that was attached to a hand is removed from the world once (`remove_once`) and no longer
+  mirrored, so that MoveIt holds it only once.
+- The node depends on `/ground_truth` and `/warehouse/object_poses`, which only a simulator can give.
+  On a real robot the furniture would be measured beforehand, the cups found with a camera
+  (episode 31 on) and the drift corrected by localization or markers (episode 29).
