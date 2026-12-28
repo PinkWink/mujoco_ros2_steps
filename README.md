@@ -11,7 +11,7 @@ The course builds this one step at a time, starting from `pip install mujoco`.
 
 ## Episodes
 
-Each episode has a guide in `episodes/`. Guides are added as the videos are made.
+Each episode has a guide in `episodes/`.
 
 | Part | Episodes | Topic |
 |---|---|---|
@@ -27,6 +27,7 @@ Each episode has a guide in `episodes/`. Guides are added as the videos are made
 
 | Episode | Guide |
 |---|---|
+| 1. Course introduction | [episodes/01_course_intro](episodes/01_course_intro/README.md) |
 | 2. MuJoCo Install and the Viewer | [episodes/02_install_and_viewer](episodes/02_install_and_viewer/README.md) |
 | 3. Reading MJCF: body, joint, geom | [episodes/03_reading_mjcf](episodes/03_reading_mjcf/README.md) |
 | 4. Actuators and sensors | [episodes/04_actuator_and_sensor](episodes/04_actuator_and_sensor/README.md) |
